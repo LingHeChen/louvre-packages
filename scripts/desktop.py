@@ -29,6 +29,29 @@ def extract_cli(directory, output):
     return roots[0]
 
 
+def preview(title, limit, on_mount):
+    return f'''local ui, kit = require("ui"), require("kit")
+local statekit = require("statekit")
+local useOrder = statekit.define("order", function(s)
+    return {{
+        units = s:state("units", 1, function(n) return n <= {limit} end),
+        note = s:state("note", ""),
+    }}
+end)
+local order = useOrder(statekit.scope("preview"))
+return ui.app {{
+    title = "{title}", width = 500, height = 260,
+    root = ui.component {{
+        key = "order",
+        onMount = function() {on_mount} end,
+        render = function()
+            return kit.Button {{id="button", text=order.note:get() .. " · " .. tostring(order.units:get())}}
+        end,
+    }},
+}}
+'''
+
+
 def check_window(tools, cli):
     # Reuse the framework's OS window probes from the validated CLI archive.
     sys.path.insert(0, str(tools / "scripts"))
@@ -42,27 +65,33 @@ def check_window(tools, cli):
         project = home / "demo"
         (project / "src").mkdir(parents=True)
         (project / "louvre.toml").write_text('entry = "src/main.luau"\n[dependencies]\n'
-                                             'kit = { path = "../packages/kit" }\n', encoding="utf-8")
-        shutil.copytree(ROOT / "packages/kit", home / "packages/kit")
+                                             'kit = { path = "../packages/kit" }\n'
+                                             'statekit = { path = "../packages/statekit" }\n', encoding="utf-8")
+        for name in ("kit", "statekit"):
+            shutil.copytree(ROOT / "packages" / name, home / "packages" / name)
         entry = project / "src/main.luau"
-        code = ('local ui=require("ui")\nlocal kit=require("kit")\n'
-                'return ui.app{title="Package Preview",width=500,height=260,'
-                'root=kit.Button{id="button",text="Ready"}}\n')
-        entry.write_text(code, encoding="utf-8")
+        initial = 'order:patch({units=100, note="待复核"})'
+        restored = 'assert(order.note:get()=="待复核" and order.units:get()==1, "bad restored state")'
+        entry.write_text(preview("Package Preview", 100, initial), encoding="utf-8")
         command([cli, "sync", "--offline"], project, env)
         with window([cli, "dev", project], home, env, "Package Preview", probe) as wait:
             wait("Package Preview", "Watching ")
             entry.write_text('error("expected-reload-failure")\n', encoding="utf-8")
             wait("Package Preview", "expected-reload-failure")
-            entry.write_text(code.replace("Package Preview", "Updated Preview"), encoding="utf-8")
-            wait("Updated Preview", "Reloaded · Updated Preview")
+            # A tighter validation rule must discard only the now-invalid value.
+            # The assertion runs in the new VM before the CLI commits the frame.
+            for title, limit in (("Checked Preview", 9), ("Updated Preview", 100)):
+                entry.write_text(preview(title, limit, restored), encoding="utf-8")
+                wait(title, "Reloaded · " + title)
+        # The independent, cold launch has no values from the development VM.
+        entry.write_text(preview("Updated Preview", 100, initial), encoding="utf-8")
         binary = home / ("Preview" + SUFFIX)
         command([cli, "build", "-o", binary], project, env)
         shutil.rmtree(project)
         shutil.rmtree(home / "packages")
         exe = binary / "Contents/MacOS/LouvreRuntime" if MAC else binary
         with window([exe], home, env, "Updated Preview", probe):
-            print("Visible window · broken edit, same-process recovery and standalone launch verified", flush=True)
+            print("Visible window · failed edit, statekit recovery, revalidation and standalone launch OK", flush=True)
 
 
 def run(*args, env):

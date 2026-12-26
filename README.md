@@ -70,8 +70,8 @@ return ui.app {
 也可以直接从 GitHub 添加固定提交的源码。纯 Luau 包只需 CLI。原生源码模式需要 Rust、Cargo 和本平台的构建环境。首次从 GitHub 安装需联网，缓存齐全后可离线同步。
 
 ```sh
-louvre add github.com/LingHeChen/louvre-packages/packages/kit --source --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
-louvre add github.com/LingHeChen/louvre-packages/extensions/xlsx --source --native --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
+louvre add github.com/LingHeChen/louvre-packages/packages/kit --source --rev 4cc837a5257cad17c3cfd3c53895798401415b6a
+louvre add github.com/LingHeChen/louvre-packages/extensions/xlsx --source --native --rev 4cc837a5257cad17c3cfd3c53895798401415b6a
 louvre tree
 louvre sync --locked --offline
 ```
@@ -83,7 +83,7 @@ louvre sync --locked --offline
 Louvre 内置的 `router` 管理导航，`state` 提供响应式字段和派生值，`store` 负责本地读写。可以使用纯 Luau 包 [statekit](packages/statekit) 定义在页面之间复用的业务状态。把定义放在模块顶层，按窗口或工作区获取实例。可选择持久化哪些字段。
 
 ```sh
-louvre add github.com/LingHeChen/louvre-packages/packages/statekit --source --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
+louvre add github.com/LingHeChen/louvre-packages/packages/statekit --source --rev 4cc837a5257cad17c3cfd3c53895798401415b6a
 ```
 
 查看[打样复核的业务模型](examples/shared/src/samples.luau)和[两个页面如何取用它](examples/shared/src/main.luau)。在仓库根目录执行 `louvre sync examples/shared --locked --offline` 和 `louvre run examples/shared`。进入详情页勾选“已复核”，返回后能看到相同的筛选条件和新的复核数量。
