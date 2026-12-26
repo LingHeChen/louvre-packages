@@ -7,3 +7,5 @@ mod basics;
 mod grid;
 #[cfg(test)]
 mod support;
+#[cfg(test)]
+mod visuals;

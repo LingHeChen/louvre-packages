@@ -1,0 +1,19 @@
+[
+  {"op":"expect","id":"status","text":"示例已就绪","timeout_ms":6000},
+  {"op":"expect","id":"orders.page","text":"第 1 / 1 页  ·  24 行"},
+  {"op":"row","id":"orders","index":1,"key":"r2"},
+  {"op":"expect","id":"selected","text":"QB-00001"},
+  {"op":"press","id":"preview"},
+  {"op":"expect","id":"status","text":"全表 24 行 · 4 组重复 · 将移除 4 行","timeout_ms":8000},
+  {"op":"press","id":"apply"},
+  {"op":"expect","id":"status","text":"已移除 4 行 · 源文件未改动","timeout_ms":8000},
+  {"op":"press","id":"undo"},
+  {"op":"expect","id":"status","text":"已撤销去重","timeout_ms":5000},
+  {"op":"expect","id":"orders.page","text":"第 1 / 1 页  ·  24 行"},
+  {"op":"press","id":"redo"},
+  {"op":"expect","id":"status","text":"已重做去重","timeout_ms":5000},
+  {"op":"expect","id":"orders.page","text":"第 1 / 1 页  ·  20 行"},
+  {"op":"input","id":"filter","text":"华东"},
+  {"op":"press","id":"search"},
+  {"op":"expect","id":"orders.page","text":"第 1 / 1 页  ·  5 行","timeout_ms":5000}
+]

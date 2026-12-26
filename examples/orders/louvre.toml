@@ -1,0 +1,25 @@
+entry = "src/main.luau"
+
+[package]
+name = "订单核对台"
+version = "0.1.0"
+identifier = "org.louvre-ui.packages.orders"
+
+[dependencies]
+charts = { path = "../../packages/charts" }
+history = { path = "../../packages/history" }
+kit = { path = "../../packages/kit" }
+icons = { path = "../../packages/icons" }
+datagrid = { path = "../../packages/datagrid" }
+
+[native-dependencies]
+xlsx = { path = "../../dist/xlsx-0.1.0.lvpk" }
+
+[permissions]
+dialog = true
+
+[scripts]
+start = "louvre run ."
+dev = "louvre dev ."
+check = "louvre check ."
+build = "louvre build ."
