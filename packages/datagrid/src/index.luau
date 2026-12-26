@@ -27,7 +27,7 @@ local function snapshot(p:Page, spec:Query, width:number)
     end
     local source=if ui.rows then ui.rows(rows) else nil
     return table.freeze({total=p.total,rows=table.freeze(rows),source=source,summary=p.summary,
-        page=1+spec.offset/spec.limit,pages=math.max(1,math.ceil(p.total/spec.limit)),spec=table.freeze(spec)})
+        page=1+spec.offset/spec.limit,pages=math.max(1,math.ceil(p.total/spec.limit)),spec=table.freeze(table.clone(spec))})
 end
 
 local function new(o:any)
