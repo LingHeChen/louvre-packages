@@ -1,0 +1,113 @@
+# 安装、构建与复验
+
+面向使用开发版 CLI 的应用开发者和包维护者。只想运行现有示例可以看[离线开发包说明](START.md)。版本组合为 [Louvre UI 56bedab](https://github.com/LingHeChen/louvre-ui/tree/56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe) 与 [Louvre Packages 1a63638](https://github.com/LingHeChen/louvre-packages/tree/1a6363864bc498ac08a45e0c391f7621351b02ed)。开发版 CLI 的版本号可能与旧版相同。请以开发包内 `BUILD.json` 的提交号为准，也可以用 `louvre help` 确认 `inspect` 提供 `--replay`。
+
+## 从 GitHub 获取包
+
+| 手边的内容 | 推荐做法 | 额外工具 |
+| --- | --- | --- |
+| [Desktop consumers](https://github.com/LingHeChen/louvre-packages/actions/workflows/desktop.yml) 的平台开发包 | 完整解压，从根目录运行 `./louvre sync examples/orders --allow-native --offline --locked` | 无 |
+| 已有匹配的 CLI | 从 [Native packages](https://github.com/LingHeChen/louvre-packages/actions/workflows/packages.yml) 下载 `louvre-packages-universal`，解压到仓库根目录的 `dist/` | 无 |
+| 克隆仓库，只使用纯 Luau 包 | 添加目录依赖，如 `louvre add kit --path ../louvre-packages/packages/kit --offline` | 无 |
+| 只想从 GitHub 拉取单个包 | 使用[主页的固定提交命令](../README.md#装进自己的项目)，提交 `louvre.toml` 与 `louvre.lock` | 原生源码模式需要 Cargo 和该平台的链接器 |
+
+Actions 产物需要登录 GitHub 下载。平台开发包包含当前平台 CLI 以及通用包索引，下载后无需网络。通用包索引含同一组包和校验文件，应用只携带目标平台实际引用的程序。本阶段没有提供 GitHub Release 的 `--prebuilt` 资产。直接使用 Actions 产物时，请走 `--registry` 或 `--path`。
+
+使用 GitHub CLI 下载本次通用索引的例子为
+
+```sh
+gh run download 51979927000 -R LingHeChen/louvre-packages -n louvre-packages-universal -D dist
+louvre sync examples/orders --offline --allow-native
+louvre inspect examples/orders --replay examples/orders/replay.json --json
+louvre build examples/orders
+```
+
+开发包将每个示例的锁文件一并生成。源码仓库只提交纯 Luau 示例和内置 SQLite 示例的锁文件。依赖本地 `.lvpk` 的示例首次同步时生成锁文件。换用另一套原生构建产物时，先比对 `dist/SHA256SUMS` 和来源，再用 `louvre update --project examples/orders --offline --allow-native` 刷新锁定。没有改变依赖的情况下，请用 `sync --locked` 保持版本与哈希固定。相对路径按包含 `louvre.toml` 的项目目录解析。
+
+## 按示例验收
+
+在仓库根目录运行。以下表格中的每个示例都可以先执行 `louvre sync examples/目录 --offline`，再执行 `louvre inspect examples/目录 --replay examples/目录/replay.json --json`。原生项目首次使用需授权。回放会触发真实处理函数，写作台会保存测试草稿。日常开发请使用独立的 `LOUVRE_HOME` 测试目录，或直接运行下方自动创建隔离目录的验证脚本。
+
+| 目录 | 覆盖包 | 主要断言 |
+| --- | --- | --- |
+| [studio](../examples/studio) | kit、icons、forms、query | 必填校验、中文多行、字符数、深色主题、保存和重置 |
+| [checks](../examples/checks) | testkit、query、forms | 断言、记录参数数量、同键请求合并、异步完成 |
+| [grid](../examples/grid) | datagrid、kit、内置 sqlite | 真正的 50,000 条 SQLite 记录，分页后清空失效选择，华东 12,500 条，排序首行 ORD-50000 |
+| [orders](../examples/orders) | xlsx、history、charts、datagrid、kit、icons | 去重预览、撤销重做、恢复页码和选择、金额汇总、导出 |
+| [documents](../examples/documents) | docx、pptx、forms、kit、icons | 正文、表格、备注、保存前校验、另存副本 |
+| [files](../examples/files) | filekit、archive、treeview、jobs、datagrid、charts、kit、icons | 扫描、取消和重试、按名称查找、切换目录、创建与解压 ZIP |
+
+`orders`、`documents` 和 `files` 的内置事件文件仅使用初始数据。下面的集成测试会生成真实格式的文件，写入临时目录并由独立解析器重新打开。
+
+## 复测预编译消费路径
+
+维护脚本使用 Python 3.11 及以上版本。用户运行开发包无需安装 Python。将下列命令中的 `python3` 换为自己的虚拟环境解释器，确保 `louvre` 在 PATH 中，或用环境变量 `LOUVRE` 指向 CLI 绝对路径。
+
+```sh
+python3 -m pip install -r scripts/requirements.txt
+REQUIRE_REPLAY=1 VERIFY_FILES=1 python3 -B scripts/verify.py
+python3 -B scripts/measure.py
+```
+
+Windows PowerShell 的等效命令为
+
+```powershell
+python -m pip install -r scripts/requirements.txt
+$env:REQUIRE_REPLAY = "1"
+$env:VERIFY_FILES = "1"
+python -B scripts/verify.py
+python -B scripts/measure.py
+```
+
+[verify.py](../scripts/verify.py) 复制 CLI 和注册表，隔离开发工具，逐个安装依赖，删除项目的 `.louvre` 后锁定重装。完成检查、回放、分析和打包后再移除临时开发目录，用全新的配置目录检查各平台成品和依赖许可。配置 `LUAU_ANALYZE` 绝对路径后，脚本也会逐个检查示例类型。
+
+- [orders.py](../scripts/orders.py) 生成有两张工作表的 Excel 文件，记录源文件哈希。42 步输入、点击及断言覆盖 50,000 行订单。最终以 openpyxl 核对表头及 12,250 条数据的每一列和排序，金额为 3,301,644,500 元。
+- [document_app.py](../scripts/document_app.py) 用 python-docx 和 python-pptx 生成并复读 Word、PowerPoint 文件。26 步操作验证跨格式片段替换、演讲者备注和副本。对比 ZIP 各成员解压后的字节，只有预期的正文 XML 会变更。
+- [file_app.py](../scripts/file_app.py) 运行 29 步，取消正在扫描的目录并切换到另一目录，验证旧结果不会覆盖新扫描。通过 Python zipfile 和原始文件逐字节核对压缩、解压结果。
+- [HTTP 请求](http/query.luau) 演示 `async`、`await` 与 `query` 一起使用。运行 `python3 -B docs/http/check.py` 启动仅监听回环地址的临时服务，分别通过 `louvre run` 与独立成品验证同键合并、旧响应、缓存、刷新和 503 重试。此项需要图形桌面和本地索引。预览模式禁用网络请求。
+- [measure.py](../scripts/measure.py) 执行 [19 组对比](SIZES.md)，包括空白基线、15 个单包应用和 3 个完整示例。每组都运行 `none` 与 `auto` 两次构建。单包探针会核对成品的节点标识、文本和种类，完整示例会核对 15 项声明中保留下来的依赖及原生程序，再启动每份成品自检。需要完整通用索引。
+
+## 从仓库构建包
+
+仓库的 Cargo 工作区锁定到框架 Git 提交。维护者使用 Rust 1.97.0，提交 `Cargo.lock`。只打纯 Luau 包可单独运行 `python3 -B scripts/pack.py --out target/luau-only`。
+
+```sh
+cargo fmt --all --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo build --release --locked -p louvre-xlsx -p louvre-docx -p louvre-pptx -p louvre-filekit -p louvre-archive
+python3 -B scripts/documents.py
+python3 -B scripts/workbooks.py
+python3 -B scripts/files.py
+python3 -B scripts/pack.py --workers target/release
+python3 -B scripts/notices.py --check
+```
+
+上述 `pack.py` 只创建当前主机的包，会更新 `dist` 内同名文件。若需保留通用索引，请使用 `--out target/local-registry`。在本地安装了与框架匹配的 `luau-analyze` 后运行 `python3 -B scripts/check_types.py` 检查 35 个实现及接口文件。
+
+要验证从 GitHub 拉取并编译五个扩展的全过程，请先检查目标提交，再运行以下命令。脚本一次安装全部 15 个包，确认五个本地扩展均已构建，再隔离 Cargo，进行锁定重装并对三个大型应用逐一回放和打包。
+
+```sh
+python3 -B scripts/github_source.py 1a6363864bc498ac08a45e0c391f7621351b02ed
+```
+
+## 权限与边界
+
+- 纯 Luau 包无需原生授权。写作台用自己的存储目录保存内容。SQLite 示例仅使用内存数据库。表格、文档和文件示例声明 `dialog`，文件示例还声明 `shell` 用于定位文件。
+- 扩展是独立进程，使用当前用户的系统权限。`--native` 和 `--allow-native` 表示信任本机代码，不能替代审查。原生源码模式还会运行 Cargo 构建脚本。
+- 扩展使用短请求启动、轮询和取消作业。原生端同一进程按顺序处理，最多 16 个待领取作业，单帧小于 1 MiB。大表和大目录留在 Rust，Luau 只取当前页。释放不再使用的工作簿和目录句柄。取消在后台检查点生效，已写入的副本不会自动删除。
+- 表格清洗和高亮的限制见 [xlsx](../extensions/xlsx/package)。[文件透视](../examples/files) 按文件长度统计，不能据此推断实际可回收空间。ZIP 解压需要全新的目录。文档扩展处理未加密的标准 OOXML，暂不覆盖完整 Office 编辑器能力。
+
+## 工作流
+
+[Native packages](../.github/workflows/packages.yml) 在四个原生主机跑 Rust、文件和无窗口测试，收集通过测试的原生扩展，验证平台文件头、包声明和逐个二进制字节，再组装通用索引。该流程中的无窗口 CLI 仅供组装和验收。
+
+[Desktop consumers](../.github/workflows/desktop.yml) 接收一次已成功的 Native packages 主分支运行编号。它检查索引的来源仓库、分支、工作流和工作区文件，读取 `Cargo.toml` 中锁定的框架提交，在四个平台独立构建开发版 CLI。只有同一框架提交、目标和工具链的 CLI 归档会复用缓存。每端都执行离线安装、回放、打包、体积测试和开发包解压复测。Windows 和 Linux 另开窗口验证热更新和 HTTP。托管的 macOS 环境不保证有 Metal 显示设备，采用无窗口运行和签名结构检查。
+
+启用 `verify_sources` 还会通过 GitHub 源码模式拉取并编译五个原生扩展。以下命令适用于有权限的仓库维护者。将编号替换为保留期内对应提交的 Native packages 运行编号。
+
+```sh
+gh workflow run desktop.yml --ref main -f package_run=51979927000 -f verify_sources=true
+```
+
+工作流均不创建标签或发布版本。开发包只保留在 Actions 临时构件中，下载后请核对同目录的 `.sha256` 文件。

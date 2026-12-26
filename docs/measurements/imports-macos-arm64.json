@@ -1,0 +1,103 @@
+[
+  {
+    "test": "static",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 30,
+    "icon_bytecode": 1052,
+    "module_full": 14306,
+    "total": 6453818,
+    "payload": 1200
+  },
+  {
+    "test": "dynamic",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 0,
+    "icon_bytecode": 14306,
+    "module_full": 14306,
+    "total": 6455913,
+    "payload": 3295
+  },
+  {
+    "test": "lookup",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 30,
+    "icon_bytecode": 1052,
+    "module_full": 14306,
+    "total": 6453876,
+    "payload": 1258
+  },
+  {
+    "test": "text",
+    "size_plan": [],
+    "renderers": [],
+    "template": "compact",
+    "removed": 0,
+    "icon_bytecode": 0,
+    "module_full": 14306,
+    "total": 4899941,
+    "payload": 555
+  },
+  {
+    "test": "textpkg",
+    "size_plan": [],
+    "renderers": [],
+    "template": "compact",
+    "removed": 30,
+    "icon_bytecode": 322,
+    "module_full": 3728,
+    "total": 4900174,
+    "payload": 788
+  },
+  {
+    "test": "localmod",
+    "size_plan": [],
+    "renderers": [],
+    "template": "compact",
+    "removed": 30,
+    "icon_bytecode": 322,
+    "module_full": 3728,
+    "total": 4900135,
+    "payload": 749
+  },
+  {
+    "test": "canvas",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 0,
+    "icon_bytecode": 0,
+    "module_full": 14306,
+    "total": 6453233,
+    "payload": 615
+  }
+]
