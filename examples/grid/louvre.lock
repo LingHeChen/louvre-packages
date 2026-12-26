@@ -5,7 +5,7 @@ manifest_sha256 = "ccb82348b6037e2f106eea5ef3e58470317c3f88201dde2a4338e4fedbe07
 name = "datagrid"
 version = "0.1.0"
 source = "path+../../packages/datagrid"
-sha256 = "6eacc272a81f43c082cb263c267cfe50dd32fe2d33bf8bf063187d827a661eb6"
+sha256 = "6762740465562ef7855bc0a1b9f6e551002a6f24bf7c279895a1cbdb9c299348"
 
 [[package]]
 name = "kit"

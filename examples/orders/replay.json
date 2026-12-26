@@ -10,6 +10,7 @@
   {"op":"press","id":"undo"},
   {"op":"expect","id":"status","text":"已撤销去重","timeout_ms":5000},
   {"op":"expect","id":"orders.page","text":"第 1 / 1 页  ·  24 行"},
+  {"op":"expect","id":"selected","text":"QB-00001"},
   {"op":"press","id":"redo"},
   {"op":"expect","id":"status","text":"已重做去重","timeout_ms":5000},
   {"op":"expect","id":"orders.page","text":"第 1 / 1 页  ·  20 行"},

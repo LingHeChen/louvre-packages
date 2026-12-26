@@ -3,6 +3,7 @@ local ui=require("@sdk/ui")
 local task=require("@sdk/task")
 type Row={key:string,cells:{string}}
 type Query={offset:number,limit:number,filter:string,sort:number?,descending:boolean}
+type Bookmark={page:number,filter:string,sort:number?,descending:boolean,key:string?}
 type Page={total:number,rows:{Row},summary:any?}
 
 local function snapshot(p:Page, spec:Query, width:number)
@@ -77,9 +78,10 @@ local function new(o:any)
         table.freeze(request :: any)
         return await(load(request))
     end
-    local function fetch(spec:Query)
+    local function fetch(spec:Query, bookmark:Bookmark?)
         model:cancel()
         local job: any={spec=spec}
+        local restoredKey=if bookmark then bookmark.key else nil
         pending:set(job)
         failure:set(nil)
         job.handle=async(function()
@@ -100,13 +102,13 @@ local function new(o:any)
             if pending:get()~=job or task.cancelled() then return false end
             pending:set(nil)
             if not ok then failure:set(tostring(page)); return false end
-            local key=selection:get()
+            local key=if bookmark then restoredKey else selection:get()
             local found=false
             for _,item in ipairs(page.rows) do
                 if item.key==key then found=true; break end
             end
             ui.batch(function()
-                if not found then selection:set(nil) end
+                selection:set(if found then key else nil)
                 view:set(page)
             end)
             return true
@@ -118,6 +120,23 @@ local function new(o:any)
         return table.clone(if job then job.spec else view:get().spec)
     end
     function model:refresh() return fetch(params()) end
+    -- Keep history independent of the paged row cache and its native handles.
+    function model:bookmark(): Bookmark
+        local p=view:get()
+        local saved:Bookmark={page=p.page,filter=p.spec.filter,sort=p.spec.sort,
+            descending=p.spec.descending,key=selection:get()}
+        table.freeze(saved :: any)
+        return saved
+    end
+    function model:restore(saved:Bookmark)
+        assert(saved.page>=1 and saved.page%1==0 and (saved.page-1)*size<=2147483647,"invalid page")
+        local column=saved.sort
+        assert(column==nil or (column>=1 and column<=width and column%1==0),"invalid sort column")
+        assert(type(saved.filter)=="string" and type(saved.descending)=="boolean","invalid filter or sort")
+        assert(saved.key==nil or type(saved.key)=="string","invalid selection")
+        return fetch({offset=(saved.page-1)*size,limit=size,filter=saved.filter,
+            sort=column,descending=saved.descending},saved)
+    end
     function model:go(page:number)
         assert(page>=1 and page%1==0 and page<=view:get().pages,"invalid page")
         local q=params()
@@ -148,7 +167,7 @@ end
 
 -- Old CLI builds do not expose ui.rows. Only the current page crosses into
 -- the fallback, which uses the same stable keys and controller as the table.
-local function fallback(o:any,m:any,page:any):ui.Node
+local function fallback(o:any,m:any,page:any,disabled:ui.Binding<boolean>):ui.Node
     local list: ui.Props={id=o.id,gap=1,style={height=o.height or 340}}
     local function cells(values:{string},strong:boolean): ui.Node
         local line: ui.Props={style={flex_direction="row",gap=4,align_items="center"}}
@@ -164,7 +183,7 @@ local function fallback(o:any,m:any,page:any):ui.Node
     if #page.rows==0 then table.insert(list,ui.Text{text=o.empty or "暂无数据"}) end
     for i=1,#page.rows do
         local row=page.rows[i]
-        table.insert(list,ui.Button{id=o.id..".row."..i,label=table.concat(row.cells," "),disabled=m.busy,
+        table.insert(list,ui.Button{id=o.id..".row."..i,label=table.concat(row.cells," "),disabled=disabled,
             style={height=o.rowHeight or 34,padding=6,justify_content="start",hover_background="$soft",
                 background=ui.binding(function() return if m.selection:get()==row.key then "$soft" else "$surface" end)},
             onClick=function() if m.view:get()==page then m:select(row.key) end end,cells(row.cells,false)})
@@ -174,16 +193,19 @@ end
 
 local function View(o:any):ui.Node
     local m=o.model
+    local function blocked():boolean return m.busy:get() or (o.disabled~=nil and o.disabled:get()) end
+    local disabled=ui.binding(blocked)
     assert(type(o.id)=="string" and #o.id>0,"a stable grid id is required")
     return ui.Column{gap=8,
         ui.binding(function()
             local page=m.view:get()
-            if not page.source then return fallback(o,m,page) end
+            if not page.source then return fallback(o,m,page,disabled) end
             return ui.Table{id=o.id,label=o.label or "数据表",source=page.source,
-                columns=m.columns,selected=m.selected,disabled=m.busy,empty=o.empty or "暂无数据",
+                columns=m.columns,selected=m.selected,disabled=disabled,empty=o.empty or "暂无数据",
                 rowHeight=o.rowHeight or 34,style={height=o.height or 340},
                 onRowClick=function(item)
-                    if m.view:get()==page and page.rows[item.index].key==item.key then m:select(item.key) end
+                    local row=page.rows[item.index]
+                    if m.view:get()==page and row and row.key==item.key then m:select(item.key) end
                 end}
         end),
         ui.Row{gap=8,style={align_items="center"},
@@ -193,10 +215,10 @@ local function View(o:any):ui.Node
             end),style={color="$muted",font_size=13}},
             ui.Spacer(),
             ui.Button{id=o.id..".prev",text="上一页",disabled=ui.binding(function()
-                return m.busy:get() or m.view:get().page<=1 end),onClick=function() m:go(m.view:get().page-1) end},
+                return blocked() or m.view:get().page<=1 end),onClick=function() m:go(m.view:get().page-1) end},
             ui.Button{id=o.id..".next",text="下一页",disabled=ui.binding(function()
                 local p=m.view:get()
-                return m.busy:get() or p.page>=p.pages end),onClick=function() m:go(m.view:get().page+1) end},
+                return blocked() or p.page>=p.pages end),onClick=function() m:go(m.view:get().page+1) end},
         },
         ui.binding(function()
             local problem=m.failure:get()

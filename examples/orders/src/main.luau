@@ -5,6 +5,7 @@ local xlsx = require("xlsx")
 local history = require("history")
 local charts = require("charts")
 local edits = ui.state(nil :: history.History<number>?)
+local views: {[number]:grid.Bookmark} = {}
 ui.theme{mode="light",background="#F3F5F9",surface="#FFFFFF",text="#172639",muted="#526781",
     accent="#135B66",hover="#104E58",pressed="#10464B",soft="#DDEFEF",border="#D7E1E8",focus="#0D777A"}
 local file, output, filter = ui.state(""), ui.state(""), ui.state("")
@@ -33,7 +34,7 @@ local orders = grid.new{columns={
 }, pageSize=100, load=load}
 local disabled = ui.binding(function() return busy:get() or orders.busy:get() end)
 local function run(message:string, work:()->string)
-    if busy:get() then return end
+    if busy:get() or orders.busy:get() then return end
     busy:set(true)
     status:set(message)
     async(function()
@@ -53,7 +54,10 @@ local function install(nextBook:xlsx.Book, title:string)
     edits:set(history.new(baseline,{
         limit=4,
         restore=function(version:number) await(nextBook:restore(version)) end,
-        release=function(version:number) nextBook:forget(version) end,
+        release=function(version:number)
+            views[version]=nil
+            nextBook:forget(version)
+        end,
     }))
     active = nextBook
     preview:set(nil)
@@ -97,9 +101,10 @@ local function apply()
     run("正在去重",function()
         local p = assert(preview:get())
         if p.needsConfirmation and not await(dialog.confirm("可能改动已有公式，继续去重？")) then return "已取消" end
+        local journal = assert(edits:get())
+        views[assert(journal.current:get())] = orders:bookmark()
         await(xlsx.clean.apply(book(),p.token,p.needsConfirmation))
         preview:set(nil)
-        local journal = assert(edits:get())
         journal:push(await(book():snapshot()))
         orders:select(nil)
         refresh()
@@ -109,11 +114,17 @@ end
 local function travel(undo:boolean)
     run("正在恢复版本",function()
         local journal = assert(edits:get())
+        views[assert(journal.current:get())] = orders:bookmark()
         local changed = if undo then await(journal:undo()) else await(journal:redo())
         assert(changed, "没有可用版本")
         preview:set(nil)
-        orders:select(nil)
-        refresh()
+        local saved = assert(views[assert(journal.current:get())])
+        filter:set(saved.filter)
+        if not await(orders:restore(saved)) then
+            local problem=orders.failure:get()
+            orders:reset()
+            error(problem or "版本已恢复，请重新查询",0)
+        end
         return if undo then "已撤销去重" else "已重做去重"
     end)
 end
@@ -173,7 +184,7 @@ return ui.app{title="订单核对台",width=960,height=740,
                             orders:sort(4,not orders.view:get().spec.descending)
                         end},
                 },
-                grid.View{id="orders",model=orders,label="订单明细",height=388,rowHeight=32},
+                grid.View{id="orders",model=orders,label="订单明细",height=388,rowHeight=32,disabled=busy},
                 ui.Row{gap=8,style={align_items="center"},
                     kit.Button{id="preview",text="预览全表去重",variant="secondary",disabled=disabled,onClick=dedup},
                     kit.Button{id="apply",text="确认去重",disabled=ui.binding(function()
