@@ -3,7 +3,7 @@
 [![Native packages](https://github.com/LingHeChen/louvre-packages/actions/workflows/packages.yml/badge.svg)](https://github.com/LingHeChen/louvre-packages/actions/workflows/packages.yml)
 [![Desktop consumers](https://github.com/LingHeChen/louvre-packages/actions/workflows/desktop.yml/badge.svg)](https://github.com/LingHeChen/louvre-packages/actions/workflows/desktop.yml)
 
-给 [Louvre UI](https://github.com/LingHeChen/louvre-ui) 桌面应用用的 **10 个纯 Luau 包、5 个独立 Rust 扩展和 6 个可编辑示例**。可以只安装需要的包。预编译方式无需 Rust。
+给 [Louvre UI](https://github.com/LingHeChen/louvre-ui) 桌面应用用的 **11 个纯 Luau 包、5 个独立 Rust 扩展和 7 个可编辑示例**。可以只安装需要的包。预编译方式无需 Rust。
 
 [离线开发包使用说明](docs/START.md) · [安装与复验](docs/VERIFY.md) · [包体实测](docs/SIZES.md) · [MITNC-1.0](LICENSE)
 
@@ -70,13 +70,23 @@ return ui.app {
 也可以直接从 GitHub 添加固定提交的源码。纯 Luau 包只需 CLI。原生源码模式需要 Rust、Cargo 和本平台的构建环境。首次从 GitHub 安装需联网，缓存齐全后可离线同步。
 
 ```sh
-louvre add github.com/LingHeChen/louvre-packages/packages/kit --source --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
-louvre add github.com/LingHeChen/louvre-packages/extensions/xlsx --source --native --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
+louvre add github.com/LingHeChen/louvre-packages/packages/kit --source --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
+louvre add github.com/LingHeChen/louvre-packages/extensions/xlsx --source --native --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
 louvre tree
 louvre sync --locked --offline
 ```
 
 同时使用多个 Rust 扩展时，可以选择[将它们链接到同一份运行时](docs/VERIFY.md#同时使用多个原生包)。该构建方式需要原生包源码和 Rust。各扩展仍在独立进程中运行。
+
+## 在多个页面共享状态
+
+Louvre 内置的 `router` 管理导航，`state` 提供响应式字段和派生值，`store` 负责本地读写。可以使用纯 Luau 包 [statekit](packages/statekit) 定义在页面之间复用的业务状态。把定义放在模块顶层，按窗口或工作区获取实例。可选择持久化哪些字段。
+
+```sh
+louvre add github.com/LingHeChen/louvre-packages/packages/statekit --source --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
+```
+
+查看[打样复核的业务模型](examples/shared/src/samples.luau)和[两个页面如何取用它](examples/shared/src/main.luau)。在仓库根目录执行 `louvre sync examples/shared --locked --offline` 和 `louvre run examples/shared`。进入详情页勾选“已复核”，返回后能看到相同的筛选条件和新的复核数量。
 
 ## 包目录
 
@@ -89,6 +99,7 @@ louvre sync --locked --offline
 | [kit](packages/kit) | 按钮、侧栏、工具栏、设置、提示、加载和空状态 | [白页写作台](examples/studio) |
 | [icons](packages/icons) | 40 个原创 Canvas 图标，支持按名字裁剪和动态主题色 | [白页写作台](examples/studio) |
 | [query](packages/query) | 合并同键请求、失效重取、取消、重试、有界缓存 | [白页写作台](examples/studio) · [HTTP](docs/http/query.luau) |
+| [statekit](packages/statekit) | 共享状态、工作区隔离、派生值、操作、批量校验更新、订阅与可选持久化 | [打样复核](examples/shared) |
 | [forms](packages/forms) | 绑定、字段联动、脏状态、校验、重复提交保护 | [文档校对台](examples/documents) |
 | [testkit](packages/testkit) | 断言、调用记录、异步条件等待和测试结果 | [行为测试](examples/checks) |
 | [datagrid](packages/datagrid) | 虚拟行、分页、排序、筛选、稳定选择键、视图恢复 | [SQLite 浏览器](examples/grid) |
@@ -115,7 +126,9 @@ louvre sync --locked --offline
 | --- | --- |
 | ![白页写作台](docs/studio.png) | ![校对 PowerPoint 正文和备注](docs/documents.png) |
 
-[![目录扫描、按大小排序与 ZIP 归档](docs/files.png)](examples/files)
+| [文件透视](examples/files) | [打样复核](examples/shared) |
+| --- | --- |
+| ![目录扫描、按大小排序与 ZIP 归档](docs/files.png) | ![跨页面共享筛选、复核状态与进度](docs/shared.png) |
 
 ## 验证与许可
 

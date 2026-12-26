@@ -1,6 +1,6 @@
 # Louvre Packages 离线开发包
 
-解压整个目录，从终端进入本文件所在目录。这里包含当前平台的开发版 Louvre CLI、15 个独立包、6 个可编辑示例和一组生成的测试文件。无需安装 Rust、Python 或 Luau。请保留目录结构，示例使用相对路径。
+解压整个目录，从终端进入本文件所在目录。这里包含当前平台的开发版 Louvre CLI、16 个独立包、7 个可编辑示例和一组生成的测试文件。无需安装 Rust、Python 或 Luau。请保留目录结构，示例使用相对路径。
 
 以下命令适用于 macOS 和 Linux。Windows PowerShell 请将命令开头的 `./louvre` 换成 `.\louvre.exe`。文件名可包含中文和空格。
 
@@ -23,6 +23,15 @@
 ```
 
 选取 `samples/年末订单.xlsx`。按订单编号预览和确认去重，50,000 行会变为 49,000 行。试试撤销和重做，再筛选“华东”，点击“金额”按降序排列，导出到一个新文件。预期 12,250 行，合计 3,301,644,500 元。原件不会被改写。选择自己的文件时，请按订单编号、区域、商品、金额的顺序放置前四列，第一行为表头。
+
+## 跨页共享状态
+
+```sh
+./louvre sync examples/shared --offline --locked
+./louvre run examples/shared
+```
+
+在打样复核里选择“华东”，打开 A-102，填写中文备注，勾选“已完成复核”。返回清单后应保持原有筛选，进度变为 2 / 3。保存后关闭窗口，再次启动并点“恢复进度”。`examples/shared/src/samples.luau` 是业务模型，路由与存储入口在 `examples/shared/src/main.luau`。在自己的项目中可以只添加 `statekit`，无需 Rust。
 
 ## 其余示例
 

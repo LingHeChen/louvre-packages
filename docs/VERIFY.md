@@ -1,8 +1,8 @@
 # 安装、构建与复验
 
-面向使用开发版 CLI 的应用开发者和包维护者。只想运行现有示例可以看[离线开发包说明](START.md)。本次使用 [CLI 421d404](https://github.com/LingHeChen/louvre-ui/tree/421d404ebd711990ac96a5540f1dad78749a4db1) 与 [Louvre Packages e34d3f0](https://github.com/LingHeChen/louvre-packages/tree/e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a)。后者使用 [Rust SDK 48df55a](https://github.com/LingHeChen/louvre-ui/tree/48df55a9a1689454e07f453e4bfdc69448583f3c)。从 SDK 对应提交到该 CLI，只有 CLI 打包逻辑和文档发生变化。开发版 CLI 的版本号可能与旧版相同。请以开发包内 `BUILD.json` 的提交号为准，也可以用 `louvre help` 确认 `inspect` 提供 `--replay`。
+面向使用开发版 CLI 的应用开发者和包维护者。只想运行现有示例可以看[离线开发包说明](START.md)。本次使用 [CLI 421d404](https://github.com/LingHeChen/louvre-ui/tree/421d404ebd711990ac96a5540f1dad78749a4db1) 与 [Louvre Packages 943a1ad](https://github.com/LingHeChen/louvre-packages/tree/943a1ad6b5170bb540ee92b5d8e99e0ff48d4837)。后者使用 [Rust SDK 48df55a](https://github.com/LingHeChen/louvre-ui/tree/48df55a9a1689454e07f453e4bfdc69448583f3c)。从 SDK 对应提交到该 CLI，只有 CLI 打包逻辑和文档发生变化。开发版 CLI 的版本号可能与旧版相同。请以开发包内 `BUILD.json` 的提交号为准，也可以用 `louvre help` 确认 `inspect` 提供 `--replay`。
 
-已用 [v0.5.0 正式版](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 在 Apple Silicon Mac 上分别用 arm64 原生程序和 Rosetta 运行的 x64 程序验证过离线安装 15 个包、检查类型、构建 6 个示例并启动成品自检。这是实测过的兼容版本。正式版没有 `inspect --replay`。没有 `ui.rows` 时，数据表和树形视图会使用分页的滚动列表。要复现实测数据和事件回放，请使用开发包内的 CLI。
+已用 [v0.5.0 正式版](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 在 Apple Silicon Mac 上分别用 arm64 原生程序和 Rosetta 运行的 x64 程序验证过离线安装 16 个包、检查类型、构建 7 个示例并启动成品自检。这是实测过的兼容版本。正式版没有 `inspect --replay`。没有 `ui.rows` 时，数据表和树形视图会使用分页的滚动列表。要复现实测数据和事件回放，请使用开发包内的 CLI。
 
 ## 从 GitHub 获取包
 
@@ -18,7 +18,7 @@ Actions 产物需要登录 GitHub 下载。平台开发包包含当前平台 CLI
 使用 GitHub CLI 下载本次通用索引的例子为
 
 ```sh
-gh run download 51984351362 -R LingHeChen/louvre-packages -n louvre-packages-universal -D dist
+gh run download 51990738931 -R LingHeChen/louvre-packages -n louvre-packages-universal -D dist
 louvre sync examples/orders --offline --allow-native
 louvre inspect examples/orders --replay examples/orders/replay.json --json
 louvre build examples/orders
@@ -35,6 +35,7 @@ louvre build examples/orders
 | 目录 | 覆盖包 | 主要断言 |
 | --- | --- | --- |
 | [studio](../examples/studio) | kit、icons、forms、query | 必填校验、中文多行、字符数、深色主题、保存和重置 |
+| [shared](../examples/shared) | statekit、kit、icons、内置 router 与 store | 28 步跨页回放，筛选、选中、中文备注、复核状态、重置与本地恢复 |
 | [checks](../examples/checks) | testkit、query、forms | 断言、记录参数数量、同键请求合并、异步完成 |
 | [grid](../examples/grid) | datagrid、kit、内置 sqlite | 真正的 50,000 条 SQLite 记录，分页后清空失效选择，华东 12,500 条，排序首行 ORD-50000 |
 | [orders](../examples/orders) | xlsx、history、charts、datagrid、kit、icons | 去重预览、撤销重做、恢复页码和选择、金额汇总、导出 |
@@ -72,8 +73,9 @@ python -B scripts/measure.py
 - [orders.py](../scripts/orders.py) 生成有两张工作表的 Excel 文件，记录源文件哈希。42 步输入、点击及断言覆盖 50,000 行订单。最终以 openpyxl 核对表头及 12,250 条数据的每一列和排序，金额为 3,301,644,500 元。
 - [document_app.py](../scripts/document_app.py) 用 python-docx 和 python-pptx 生成并复读 Word、PowerPoint 文件。26 步操作验证跨格式片段替换、演讲者备注和副本。对比 ZIP 各成员解压后的字节，只有预期的正文 XML 会变更。
 - [file_app.py](../scripts/file_app.py) 运行 29 步，取消正在扫描的目录并切换到另一目录，验证旧结果不会覆盖新扫描。通过 Python zipfile 和原始文件逐字节核对压缩、解压结果。
+- [state_storage.py](../scripts/state_storage.py) 只需可用的图形桌面和本地索引，运行 `python3 -B scripts/state_storage.py`。脚本从索引安装 `statekit`，使用打样复核模型，打包并删除项目。启动独立应用四次，核对保存、恢复、清除和清除后重启。校验时直接读取隔离目录的存储文件，确认没有写入未选择的字段。测试还覆盖[事务回滚、订阅释放、热更新和异步冲突](../tests/runtime/src/statekit.rs)。
 - [HTTP 请求](http/query.luau) 演示 `async`、`await` 与 `query` 一起使用。运行 `python3 -B docs/http/check.py` 启动仅监听回环地址的临时服务，分别通过 `louvre run` 与独立成品验证同键合并、旧响应、缓存、刷新和 503 重试。此项需要图形桌面和本地索引。预览模式禁用网络请求。
-- [measure.py](../scripts/measure.py) 执行 [19 组对比](SIZES.md)，包括空白基线、15 个单包应用和 3 个完整示例。每组都运行 `none` 与 `auto` 两次构建。单包探针会核对成品的节点标识、文本和种类，完整示例会核对 15 项声明中保留下来的依赖及原生程序，再启动每份成品自检。需要完整通用索引。
+- [measure.py](../scripts/measure.py) 执行 [21 组对比](SIZES.md)，包括空白基线、16 个单包应用和 4 个完整示例。每组都运行 `none` 与 `auto` 两次构建。单包探针会核对成品的节点标识、文本和种类，完整示例会核对 16 项声明中保留下来的依赖及原生程序，再启动每份成品自检。需要完整通用索引。
 - [imports.py](measurements/imports.py) 仅需 CLI 和 Python 标准库。运行 `python3 -B docs/measurements/imports.py --cli /path/to/louvre` 比较 7 种导入和查找方式。加 `--require-compact` 会检查同一个文本组件作为本地模块和独立包时是否都保留紧凑运行时。
 
 ## 从仓库构建包
@@ -92,12 +94,12 @@ python3 -B scripts/pack.py --workers target/release
 python3 -B scripts/notices.py --check
 ```
 
-上述 `pack.py` 只创建当前主机的包，会更新 `dist` 内同名文件。若需保留通用索引，请使用 `--out target/local-registry`。在本地安装了与框架匹配的 `luau-analyze` 后运行 `python3 -B scripts/check_types.py` 检查 35 个实现及接口文件。
+上述 `pack.py` 只创建当前主机的包，会更新 `dist` 内同名文件。若需保留通用索引，请使用 `--out target/local-registry`。在本地安装了与框架匹配的 `luau-analyze` 后运行 `python3 -B scripts/check_types.py` 检查 39 个实现及接口文件。
 
-要验证从 GitHub 拉取并编译五个扩展的全过程，请先检查目标提交，再运行以下命令。脚本一次安装全部 15 个包，确认五个本地扩展均已构建，再隔离 Cargo，进行锁定重装并对三个大型应用逐一回放和打包。
+要验证从 GitHub 拉取并编译五个扩展的全过程，请先检查目标提交，再运行以下命令。脚本一次安装全部 16 个包，确认五个本地扩展均已构建，再隔离 Cargo，进行锁定重装并对四个应用逐一回放和打包。
 
 ```sh
-python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
+python3 -B scripts/github_source.py 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
 ```
 
 ## 同时使用多个原生包
@@ -105,18 +107,18 @@ python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
 常规打包使用预编译的独立扩展，无需 Rust。若应用确实需要同时处理 Word 和 PowerPoint，可以在有 Rust 工具链的构建机上从同一提交安装两个扩展的源码。安装前请先审阅该提交及构建脚本。以下命令适用于已在入口引用 `docx` 和 `pptx`、尚未添加这两个依赖的项目。
 
 ```sh
-louvre add github.com/LingHeChen/louvre-packages/extensions/docx --source --native --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
-louvre add github.com/LingHeChen/louvre-packages/extensions/pptx --source --native --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
+louvre add github.com/LingHeChen/louvre-packages/extensions/docx --source --native --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
+louvre add github.com/LingHeChen/louvre-packages/extensions/pptx --source --native --rev 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837
 louvre analyze --optimize=size --link-native docx --link-native pptx --json
 louvre build --optimize=size --link-native docx --link-native pptx
 ```
 
 检查 `linked_workers` 列表会看到两个扩展。运行时通过同一个可执行文件启动独立的子进程。构建时，Cargo 可以复用它们共享的 OOXML 库。只有仓库、固定提交和源码树摘要一致时才共享源码目录，每个包仍单独授权。已有预编译依赖的项目可以保留原有的默认打包方式。
 
-在生态包仓库中，以下命令会安装全部 15 个源码包，将[同一应用](measurements/linked.luau)按默认、`size`、`size` 加五个 `--link-native` 三种方式分别打包。此项需要 Rust 和完整的桌面编译环境。
+在生态包仓库中，以下命令会安装全部 16 个源码包，将[同一应用](measurements/linked.luau)按默认、`size`、`size` 加五个 `--link-native` 三种方式分别打包。此项需要 Rust 和完整的桌面编译环境。
 
 ```sh
-python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a --links target/linked.json --gui
+python3 -B scripts/github_source.py 943a1ad6b5170bb540ee92b5d8e99e0ff48d4837 --links target/linked.json --gui
 ```
 
 [复验脚本](measurements/linked.py)在移除项目和编译缓存后启动三个成品自检，通过合并后的可执行文件直接调用五个扩展，复核 50,000 行工作簿、跨格式段落、隐藏幻灯片及演讲者备注、目录和 ZIP 内容。有桌面时，`--gui` 还会逐一启动三个窗口，检查每个应用生成的 ZIP 和解压文件。无图形环境可省略该参数。
@@ -137,7 +139,7 @@ python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a --l
 启用 `verify_sources` 还会通过 GitHub 源码模式拉取并编译五个原生扩展。`verify_links` 包含源码模式，并增加三种构建的体积和功能对比。以下命令适用于有权限的仓库维护者。将编号替换为保留期内对应提交的 Native packages 运行编号。
 
 ```sh
-gh workflow run desktop.yml --ref main -f package_run=51984351362 -f verify_links=true
+gh workflow run desktop.yml --ref main -f package_run=51990738931 -f verify_links=true
 ```
 
 工作流均不创建标签或发布版本。开发包只保留在 Actions 临时构件中，下载后请核对同目录的 `.sha256` 文件。
