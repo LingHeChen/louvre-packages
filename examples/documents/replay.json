@@ -1,0 +1,7 @@
+[
+  {"op":"expect","id":"save","disabled":true},
+  {"op":"input","id":"file","text":"sample.txt"},
+  {"op":"press","id":"open"},
+  {"op":"expect","id":"open","disabled":false,"timeout_ms":4000},
+  {"op":"expect","id":"save","disabled":true}
+]

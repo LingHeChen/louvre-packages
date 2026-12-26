@@ -1,5 +1,6 @@
 """Integration harness for the actual isolated worker protocol."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -9,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Worker:
-    def __init__(self, name, folder=ROOT / "target/release"):
+    def __init__(self, name, folder=Path(os.environ.get("WORKER_DIR", ROOT / "target/release"))):
         extension = ".exe" if sys.platform == "win32" else ""
         exe = folder / ("louvre-" + name + extension)
         self.process = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE)

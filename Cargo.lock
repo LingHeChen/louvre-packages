@@ -300,12 +300,51 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
+name = "louvre-docx"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "louvre-ooxml",
+ "louvre-worker",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "louvre-native"
 version = "0.4.0"
 source = "git+https://github.com/LingHeChen/louvre-ui?rev=b3e37b8687d19c925260caadb439ca496baa1a54#b3e37b8687d19c925260caadb439ca496baa1a54"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "louvre-ooxml"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "louvre-worker",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zip",
+]
+
+[[package]]
+name = "louvre-pptx"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "louvre-ooxml",
+ "louvre-worker",
+ "roxmltree",
+ "serde",
+ "serde_json",
+ "tempfile",
 ]
 
 [[package]]

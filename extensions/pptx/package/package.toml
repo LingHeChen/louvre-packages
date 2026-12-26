@@ -1,0 +1,13 @@
+name = "pptx"
+version = "0.1.0"
+entry = "src/index.luau"
+
+[native]
+protocol = 1
+methods = ["start", "poll", "cancel"]
+
+[native.binaries]
+macos-arm64 = "bin/macos-arm64/louvre-pptx"
+macos-x64 = "bin/macos-x64/louvre-pptx"
+windows-x64 = "bin/windows-x64/louvre-pptx.exe"
+linux-x64 = "bin/linux-x64/louvre-pptx"

@@ -1,0 +1,20 @@
+[package]
+name = "louvre-pptx"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license-file.workspace = true
+
+[package.metadata.louvre]
+link = "worker-v1"
+
+[dependencies]
+louvre-worker = { path = "../../crates/worker" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+louvre-ooxml = { path = "../../crates/ooxml" }
+roxmltree.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

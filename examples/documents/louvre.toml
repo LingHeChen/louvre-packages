@@ -1,0 +1,24 @@
+entry = "src/main.luau"
+
+[package]
+name = "文档校对台"
+version = "0.1.0"
+identifier = "org.louvre-ui.packages.documents"
+
+[dependencies]
+kit = { path = "../../packages/kit" }
+icons = { path = "../../packages/icons" }
+forms = { path = "../../packages/forms" }
+
+[native-dependencies]
+docx = { path = "../../dist/docx-0.1.0.lvpk" }
+pptx = { path = "../../dist/pptx-0.1.0.lvpk" }
+
+[permissions]
+dialog = true
+
+[scripts]
+start = "louvre run ."
+dev = "louvre dev ."
+check = "louvre check ."
+build = "louvre build ."
