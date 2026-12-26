@@ -1,6 +1,8 @@
 # 安装、构建与复验
 
-面向使用开发版 CLI 的应用开发者和包维护者。只想运行现有示例可以看[离线开发包说明](START.md)。版本组合为 [Louvre UI 56bedab](https://github.com/LingHeChen/louvre-ui/tree/56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe) 与 [Louvre Packages 1a63638](https://github.com/LingHeChen/louvre-packages/tree/1a6363864bc498ac08a45e0c391f7621351b02ed)。开发版 CLI 的版本号可能与旧版相同。请以开发包内 `BUILD.json` 的提交号为准，也可以用 `louvre help` 确认 `inspect` 提供 `--replay`。
+面向使用开发版 CLI 的应用开发者和包维护者。只想运行现有示例可以看[离线开发包说明](START.md)。版本组合为 [Louvre UI 48df55a](https://github.com/LingHeChen/louvre-ui/tree/48df55a9a1689454e07f453e4bfdc69448583f3c) 与 [Louvre Packages e34d3f0](https://github.com/LingHeChen/louvre-packages/tree/e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a)。开发版 CLI 的版本号可能与旧版相同。请以开发包内 `BUILD.json` 的提交号为准，也可以用 `louvre help` 确认 `inspect` 提供 `--replay`。
+
+已用 [v0.5.0 正式版](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 在 Apple Silicon Mac 上分别用 arm64 原生程序和 Rosetta 运行的 x64 程序验证过离线安装 15 个包、检查类型、构建 6 个示例并启动成品自检。这是实测过的兼容版本。正式版没有 `inspect --replay`。没有 `ui.rows` 时，数据表和树形视图会使用分页的滚动列表。要复现实测数据和事件回放，请使用开发包内的 CLI。
 
 ## 从 GitHub 获取包
 
@@ -16,13 +18,15 @@ Actions 产物需要登录 GitHub 下载。平台开发包包含当前平台 CLI
 使用 GitHub CLI 下载本次通用索引的例子为
 
 ```sh
-gh run download 51979927000 -R LingHeChen/louvre-packages -n louvre-packages-universal -D dist
+gh run download 51984351362 -R LingHeChen/louvre-packages -n louvre-packages-universal -D dist
 louvre sync examples/orders --offline --allow-native
 louvre inspect examples/orders --replay examples/orders/replay.json --json
 louvre build examples/orders
 ```
 
 开发包将每个示例的锁文件一并生成。源码仓库只提交纯 Luau 示例和内置 SQLite 示例的锁文件。依赖本地 `.lvpk` 的示例首次同步时生成锁文件。换用另一套原生构建产物时，先比对 `dist/SHA256SUMS` 和来源，再用 `louvre update --project examples/orders --offline --allow-native` 刷新锁定。没有改变依赖的情况下，请用 `sync --locked` 保持版本与哈希固定。相对路径按包含 `louvre.toml` 的项目目录解析。
+
+从 GitHub 直接添加依赖时，锁文件中记录提交和校验值，包内容留在项目的 `.louvre` 缓存中。换到新目录后，首次运行 `louvre sync --locked` 需要联网。缓存完整时才可以加 `--offline`。若第一次安装就要离线，请把通用索引和相邻的 `.lvpk` 放在一起使用，或直接解压整套开发包。
 
 ## 按示例验收
 
@@ -70,6 +74,7 @@ python -B scripts/measure.py
 - [file_app.py](../scripts/file_app.py) 运行 29 步，取消正在扫描的目录并切换到另一目录，验证旧结果不会覆盖新扫描。通过 Python zipfile 和原始文件逐字节核对压缩、解压结果。
 - [HTTP 请求](http/query.luau) 演示 `async`、`await` 与 `query` 一起使用。运行 `python3 -B docs/http/check.py` 启动仅监听回环地址的临时服务，分别通过 `louvre run` 与独立成品验证同键合并、旧响应、缓存、刷新和 503 重试。此项需要图形桌面和本地索引。预览模式禁用网络请求。
 - [measure.py](../scripts/measure.py) 执行 [19 组对比](SIZES.md)，包括空白基线、15 个单包应用和 3 个完整示例。每组都运行 `none` 与 `auto` 两次构建。单包探针会核对成品的节点标识、文本和种类，完整示例会核对 15 项声明中保留下来的依赖及原生程序，再启动每份成品自检。需要完整通用索引。
+- [imports.py](measurements/imports.py) 仅需 CLI 和 Python 标准库。运行 `python3 -B docs/measurements/imports.py --cli /path/to/louvre` 比较 7 种导入和查找方式。加 `--require-compact` 会检查同一个文本组件作为本地模块和独立包时是否都保留紧凑运行时。
 
 ## 从仓库构建包
 
@@ -92,7 +97,7 @@ python3 -B scripts/notices.py --check
 要验证从 GitHub 拉取并编译五个扩展的全过程，请先检查目标提交，再运行以下命令。脚本一次安装全部 15 个包，确认五个本地扩展均已构建，再隔离 Cargo，进行锁定重装并对三个大型应用逐一回放和打包。
 
 ```sh
-python3 -B scripts/github_source.py 1a6363864bc498ac08a45e0c391f7621351b02ed
+python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
 ```
 
 ## 权限与边界
@@ -111,7 +116,7 @@ python3 -B scripts/github_source.py 1a6363864bc498ac08a45e0c391f7621351b02ed
 启用 `verify_sources` 还会通过 GitHub 源码模式拉取并编译五个原生扩展。以下命令适用于有权限的仓库维护者。将编号替换为保留期内对应提交的 Native packages 运行编号。
 
 ```sh
-gh workflow run desktop.yml --ref main -f package_run=51979927000 -f verify_sources=true
+gh workflow run desktop.yml --ref main -f package_run=51984351362 -f verify_sources=true
 ```
 
 工作流均不创建标签或发布版本。开发包只保留在 Actions 临时构件中，下载后请核对同目录的 `.sha256` 文件。

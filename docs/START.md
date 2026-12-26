@@ -48,6 +48,7 @@
 ```sh
 ./louvre new demo
 ./louvre add kit --project demo --registry ../dist/registry.toml --offline
+./louvre add icons --project demo --registry ../dist/registry.toml --offline
 ./louvre add xlsx --project demo --registry ../dist/registry.toml --native --offline
 ./louvre tree demo
 ```

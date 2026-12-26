@@ -29,7 +29,7 @@
 
 [真实工作簿截图](docs/orders-50k.png)中的 50,000 行由 Python 生成。按第一列预览去重会发现 1,000 组重复项。确认后剩 49,000 行，筛选“华东”得到 12,250 行。示例支持翻页、选中、排序、撤销、重做和导出，输出到一个新文件。
 
-> 当前为开发快照，未打正式版标签。Actions 产物有保留期限。仓库源码不包含原生二进制和生成的样例文件。只克隆源码时，请按[构建与验证指南](docs/VERIFY.md)准备 `dist`。完整功能使用 [Louvre UI 56bedab](https://github.com/LingHeChen/louvre-ui/commit/56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe) 对应的开发版 CLI，包含 `ui.rows` 及 `inspect --replay`。
+> 当前为开发快照，未打正式版标签。Actions 产物有保留期限。仓库源码不包含原生二进制和生成的样例文件。只克隆源码时，请按[构建与验证指南](docs/VERIFY.md)准备 `dist`。完整功能使用 [Louvre UI 48df55a](https://github.com/LingHeChen/louvre-ui/commit/48df55a9a1689454e07f453e4bfdc69448583f3c) 对应的开发版 CLI，包含 `ui.rows` 及 `inspect --replay`。
 
 ## 装进自己的项目
 
@@ -54,20 +54,24 @@ return ui.app {
     title = "收件箱", width = 480, height = 260,
     root = kit.Section {
         title = "待办事项",
+        ui.Text {
+            id = "count",
+            text = ui.binding(function() return "已添加 " .. count:get() .. " 项" end),
+        },
         kit.Button {
             id = "add", icon = icons.plus { color = "$onAccent" },
-            text = ui.binding(function() return "添加任务 · " .. count:get() end),
+            text = "添加任务",
             onClick = function() count:set(count:get() + 1) end,
         },
     },
 }
 ```
 
-也可以在已有项目中直接从 GitHub 安装。下例固定到经过测试的源码版本。纯 Luau 包只需 CLI，原生源码模式需要 Rust、Cargo 和对应平台的构建环境。
+也可以直接从 GitHub 添加固定提交的源码。纯 Luau 包只需 CLI。原生源码模式需要 Rust、Cargo 和本平台的构建环境。首次从 GitHub 安装需联网，缓存齐全后可离线同步。
 
 ```sh
-louvre add github.com/LingHeChen/louvre-packages/packages/kit --source --rev 1a6363864bc498ac08a45e0c391f7621351b02ed
-louvre add github.com/LingHeChen/louvre-packages/extensions/xlsx --source --native --rev 1a6363864bc498ac08a45e0c391f7621351b02ed
+louvre add github.com/LingHeChen/louvre-packages/packages/kit --source --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
+louvre add github.com/LingHeChen/louvre-packages/extensions/xlsx --source --native --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
 louvre tree
 louvre sync --locked --offline
 ```

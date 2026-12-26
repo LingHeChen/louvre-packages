@@ -11,9 +11,9 @@
     ],
     "template": "core",
     "removed": 30,
-    "icon_bytecode": 1052,
+    "bytecode": 1052,
     "module_full": 14306,
-    "total": 6453818,
+    "total": 6437914,
     "payload": 1200
   },
   {
@@ -28,10 +28,10 @@
     ],
     "template": "core",
     "removed": 0,
-    "icon_bytecode": 14306,
+    "bytecode": 14306,
     "module_full": 14306,
-    "total": 6455913,
-    "payload": 3295
+    "total": 6440010,
+    "payload": 3296
   },
   {
     "test": "lookup",
@@ -45,9 +45,9 @@
     ],
     "template": "core",
     "removed": 30,
-    "icon_bytecode": 1052,
+    "bytecode": 1052,
     "module_full": 14306,
-    "total": 6453876,
+    "total": 6437972,
     "payload": 1258
   },
   {
@@ -56,10 +56,10 @@
     "renderers": [],
     "template": "compact",
     "removed": 0,
-    "icon_bytecode": 0,
+    "bytecode": 0,
     "module_full": 14306,
-    "total": 4899941,
-    "payload": 555
+    "total": 4884004,
+    "payload": 554
   },
   {
     "test": "textpkg",
@@ -67,9 +67,9 @@
     "renderers": [],
     "template": "compact",
     "removed": 30,
-    "icon_bytecode": 322,
+    "bytecode": 322,
     "module_full": 3728,
-    "total": 4900174,
+    "total": 4884238,
     "payload": 788
   },
   {
@@ -78,9 +78,9 @@
     "renderers": [],
     "template": "compact",
     "removed": 30,
-    "icon_bytecode": 322,
+    "bytecode": 322,
     "module_full": 3728,
-    "total": 4900135,
+    "total": 4884199,
     "payload": 749
   },
   {
@@ -95,9 +95,9 @@
     ],
     "template": "core",
     "removed": 0,
-    "icon_bytecode": 0,
+    "bytecode": 0,
     "module_full": 14306,
-    "total": 6453233,
+    "total": 6437329,
     "payload": 615
   }
 ]

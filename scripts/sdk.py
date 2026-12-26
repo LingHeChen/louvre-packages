@@ -105,11 +105,21 @@ def exercise(root, scratch):
         frame = json.loads(command([cli, "inspect", example, "--replay", case, "--json"], root, env))
         check(frame["nodes"], example.name)
     command([cli, "new", "demo"], root, env)
-    for name in ("kit", "xlsx"):
+    for name in ("kit", "icons", "xlsx"):
         flags = ["--native"] if name == "xlsx" else []
         command([cli, "add", name, "--project", "demo", "--registry", "../dist/registry.toml",
                  "--offline", *flags], root, env)
     check("xlsx@" in command([cli, "tree", "demo"], root, env), "registry install")
+    samples = re.findall(r"```luau\n(.*?)\n```", (ROOT / "README.md").read_text(encoding="utf-8"), re.S)
+    check(len(samples) == 1, "expected a single inbox example in README")
+    (root / "demo/src/main.luau").write_text(samples[0], encoding="utf-8")
+    steps = [{"op": "expect", "id": "count", "text": "已添加 0 项"},
+             {"op": "press", "id": "add"}, {"op": "press", "id": "add"},
+             {"op": "expect", "id": "count", "text": "已添加 2 项"}]
+    replay = scratch / "inbox.json"
+    replay.write_text(json.dumps(steps, ensure_ascii=False), encoding="utf-8")
+    check(json.loads(command([cli, "inspect", "demo", "--replay", replay, "--json"], root, env))["nodes"],
+          "README quick start")
     app = scratch / ("orders" + SUFFIX)
     command([cli, "build", "examples/orders", "-o", app], root, env)
     exe = app / "Contents/MacOS/LouvreRuntime" if MAC else app

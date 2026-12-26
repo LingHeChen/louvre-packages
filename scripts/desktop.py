@@ -91,6 +91,8 @@ def main():
         run("scripts/readmes.py", env=env)
         run("scripts/verify.py", env=env)
         run("scripts/measure.py", "--out", "target/downloads/measure-" + args.platform + ".json", env=env)
+        run("docs/measurements/imports.py", "--require-compact",
+            "--out", "target/downloads/imports-" + args.platform + ".json", env=env)
         if args.gui:
             check_window(tools, cli)
             run("docs/http/check.py", env=env)
