@@ -6,6 +6,8 @@ mod basics;
 #[cfg(test)]
 mod grid;
 #[cfg(test)]
+mod statekit;
+#[cfg(test)]
 mod support;
 #[cfg(test)]
 mod visuals;

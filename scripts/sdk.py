@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 import tomllib
 
+from catalog import EXAMPLES, LUAU, NATIVE, verify_catalog
 from documents import slides, word
 from orders import fixture
 from pack import architecture, current_target, digest, TARGETS
@@ -35,13 +36,14 @@ def tracked(root):
             copy(ROOT / relative, root / relative)
     copy(ROOT / "LICENSE", root / "LICENSE")
     copy(ROOT / "docs/START.md", root / "README.md")
-    check(len(list(root.glob("extensions/*/package/types.luau"))) == 5, "missing native declarations")
-    check(len(list(root.glob("packages/*/types.luau"))) == 10, "missing Luau declarations")
+    check({p.parent.parent.name for p in root.glob("extensions/*/package/types.luau")} == NATIVE,
+          "missing native declarations")
+    check({p.parent.name for p in root.glob("packages/*/types.luau")} == LUAU, "missing Luau declarations")
 
 
 def registry(root):
     packages = tomllib.loads(REGISTRY.read_text(encoding="utf-8"))["package"]
-    check(len(packages) == 15, "expected the full local registry")
+    verify_catalog(packages)
     expected = {REGISTRY.name: digest(REGISTRY)}
     for package in packages:
         name = package["file"]
@@ -102,7 +104,7 @@ def exercise(root, scratch):
     check(command([legacy, "--version"], root, env).startswith("louvre-ui "), "legacy CLI")
     check(digest(cli) == json.loads((root / "BUILD.json").read_bytes())["cli_sha256"], "CLI changed in archive")
     manifests = sorted(root.glob("examples/*/louvre.toml"))
-    check(len(manifests) == 6, "incomplete example set")
+    check({p.parent.name for p in manifests} == EXAMPLES, "incomplete example set")
     for spec in manifests:
         example = spec.parent
         command([cli, "sync", example, "--offline", "--locked", "--allow-native"], root, env)
@@ -130,7 +132,7 @@ def exercise(root, scratch):
     command([cli, "build", "examples/orders", "-o", app], root, env)
     exe = app / "Contents/MacOS/LouvreRuntime" if MAC else app
     check("nodes" in command([exe, "--louvre-check"], scratch, env), "SDK app failed")
-    print("Extracted kit · both CLI names · 6 locked projects · independent install · standalone app OK")
+    print(f"Extracted kit · both CLI names · {len(manifests)} locked projects · independent install · standalone app OK")
 
 
 def assemble(tools, revision, output):

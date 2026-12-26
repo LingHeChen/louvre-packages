@@ -1,0 +1,20 @@
+format = 2
+manifest_sha256 = "96deb63f155e3c2901e4959f4f13ffb4008d40c37b98338b0fa2caddba7bc604"
+
+[[package]]
+name = "icons"
+version = "0.1.0"
+source = "path+../../packages/icons"
+sha256 = "742f918dc6d2f3002d2281769e706d369c0ad6c6db29a4a815c45b5f84c66e11"
+
+[[package]]
+name = "kit"
+version = "0.1.0"
+source = "path+../../packages/kit"
+sha256 = "100da413b14baa8feb99ac1b281d478a44af57a4f8aaa9afabf5f12fb38938c0"
+
+[[package]]
+name = "statekit"
+version = "0.1.0"
+source = "path+../../packages/statekit"
+sha256 = "ccd32e4b2bb129c26a537df7323b3b2aa8a3ba8167d84bb40c2321723d4276a2"

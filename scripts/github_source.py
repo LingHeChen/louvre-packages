@@ -14,6 +14,7 @@ import tomllib
 import document_app
 import file_app
 import orders
+from catalog import NATIVE, verify_catalog
 from verify import CLI, MAC, ROOT, SUFFIX, check, command, profile
 
 REPO = "LingHeChen/louvre-packages"
@@ -30,6 +31,12 @@ def manifest(revision):
             sections.append(f'{path.name} = {{ github = "{REPO}", mode = "source", '
                             f'rev = "{revision}", subdir = "{folder}/{path.name}" }}')
     return "\n".join(sections) + "\n"
+
+
+def shared(work, cli, env):
+    replay = ROOT / "examples/shared/replay.json"
+    frame = command([cli, "inspect", "--json", "--replay", replay], work, env)
+    check(json.loads(frame)["nodes"], "shared state replay")
 
 
 def verify(revision, links=None, gui=False):
@@ -49,11 +56,11 @@ def verify(revision, links=None, gui=False):
         subprocess.run([CLI, "sync", "--allow-native"], env=build, cwd=work, check=True, timeout=2100)
         lock = (work / "louvre.lock").read_bytes()
         records = tomllib.loads(lock.decode())["package"]
-        check(len(records) == 15 and sum(r.get("native", False) for r in records) == 5, "package count")
+        verify_catalog(records)
         check(all(r["mode"] == "source" and r["commit"] == revision for r in records), "unlocked dependency")
         hashes = {r["tree_sha256"] for r in records}
         check(len(hashes) == 1 and len(next(iter(hashes))) == 64, "invalid tree identity")
-        check(len(list((work / ".louvre/builds").glob("*.worker"))) == 5, "missing compiled workers")
+        check(len(list((work / ".louvre/builds").glob("*.worker"))) == len(NATIVE), "missing compiled workers")
         command([CLI, "sync", "--locked", "--offline"], work, isolated)
         check(lock == (work / "louvre.lock").read_bytes(), "offline sync modified lock")
         apps = []
@@ -61,6 +68,7 @@ def verify(revision, links=None, gui=False):
             ("orders", orders.validate, ["xlsx"]),
             ("documents", document_app.check, ["docx", "pptx"]),
             ("files", file_app.check, ["archive", "filekit"]),
+            ("shared", shared, []),
         ):
             shutil.rmtree(work / "src")
             shutil.copytree(ROOT / "examples" / project / "src", work / "src")
@@ -85,7 +93,8 @@ def verify(revision, links=None, gui=False):
         for app in apps:
             exe = app / "Contents/MacOS/LouvreRuntime" if MAC else app
             check(json.loads(command([exe, "--louvre-inspect"], folder, isolated))["nodes"], app)
-        print(f"All 15 GitHub sources at {revision} · tree {next(iter(hashes))} · 3 standalone applications")
+        print(f"All {len(records)} GitHub sources at {revision} · tree {next(iter(hashes))} · "
+              f"{len(apps)} standalone applications")
 
 
 if __name__ == "__main__":

@@ -10,6 +10,7 @@ from docx import Document
 from openpyxl import Workbook, load_workbook
 from pptx import Presentation
 
+from catalog import verify_catalog
 from verify import CLI, REGISTRY, ROOT, check, command, profile
 
 
@@ -24,6 +25,8 @@ def press(key):
 STEPS = {
     "kit": [press("sync"), expect("sync", checked=False)],
     "query": [expect("result", text="LOUVRE")],
+    "statekit": [expect("total", text="合计 ¥0"), press("add"), press("add"),
+                 expect("total", text="合计 ¥58"), press("clear"), expect("total", text="合计 ¥0")],
     "testkit": [expect("result", text="2 项通过")],
     "history": [press("undo"), expect("current", text="起点"),
                 press("redo"), expect("current", text="第一段话")],
@@ -79,16 +82,23 @@ def native_source(name, example, folder):
             check((dest / "资料/说明.txt").read_bytes() == note.read_bytes(), name)
 
     # Native examples take caller-provided absolute paths and return a task.
-    # Keep the snippets verbatim. Observe completion via the public event API.
+    # Type checking also evaluates the initial frame. Start the verbatim
+    # snippet only on press so a fast worker cannot write its output twice.
     prelude = "".join(f"local {key}={json.dumps(str(path), ensure_ascii=False)}\n"
                       for key, path in variables.items())
     runner = """
+return work
+end
 local ui = require("ui")
 local done = ui.state(false)
-async(function() await(work) done:set(true) end)
-return ui.Text{id="done", text=ui.binding(function() return tostring(done:get()) end)}
+return ui.Column{
+    ui.Button{id="start", text="Run", onClick=function()
+        async(function() await(example()) done:set(true) end)
+    end},
+    ui.Text{id="done", text=ui.binding(function() return tostring(done:get()) end)},
+}
 """
-    return prelude + example + runner, verify
+    return prelude + "local function example()\n" + example + runner, verify
 
 
 def run(item, folder):
@@ -103,7 +113,7 @@ def run(item, folder):
     steps = STEPS.get(name, [])
     if native:
         example, verify = native_source(name, example, folder)
-        steps = [expect("done", text="true")]
+        steps = [expect("done", text="false"), press("start"), expect("done", text="true")]
     (project / "src/main.luau").write_text("--!strict\n" + example + "\n", encoding="utf-8")
     (project / "louvre.toml").write_text('entry="src/main.luau"\n[package]\nname="Demo"\n', encoding="utf-8")
     flags = ["--native"] if native else []
@@ -126,7 +136,7 @@ def run(item, folder):
 if __name__ == "__main__":
     check(CLI, "Set LOUVRE to a prebuilt CLI")
     packages = tomllib.loads(REGISTRY.read_text(encoding="utf-8"))["package"]
-    check(len(packages) == 15, "use a full registry containing all native extensions")
+    verify_catalog(packages)
     for item in packages:
         with tempfile.TemporaryDirectory(prefix="louvre-readme-") as home:
             run(item, Path(home).resolve())

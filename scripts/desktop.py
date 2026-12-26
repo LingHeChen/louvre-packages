@@ -99,6 +99,7 @@ def main():
         if args.gui:
             check_window(tools, cli)
             run("docs/http/check.py", env=env)
+            run("scripts/state_storage.py", env=env)
         if args.github:
             extra = []
             if args.links:

@@ -1,0 +1,18 @@
+entry = "src/main.luau"
+
+[package]
+name = "打样复核"
+version = "0.1.0"
+identifier = "org.louvre-ui.packages.shared"
+
+[dependencies]
+statekit = { path = "../../packages/statekit" }
+kit = { path = "../../packages/kit" }
+icons = { path = "../../packages/icons" }
+
+[scripts]
+start = "louvre run ."
+dev = "louvre dev ."
+check = "louvre check ."
+build = "louvre build ."
+test = "louvre inspect . --replay replay.json --json"

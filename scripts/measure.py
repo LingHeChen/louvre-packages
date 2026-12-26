@@ -17,7 +17,7 @@ from verify import CLI, MAC, REGISTRY, ROOT, SUFFIX, WINDOWS, check, command, pr
 EXPORTS = {
     "archive": "list", "datagrid": "new", "docx": "read", "filekit": "scan",
     "forms": "new", "history": "new", "jobs": "new", "pptx": "read",
-    "query": "new", "testkit": "equal", "treeview": "new", "xlsx": "open",
+    "query": "new", "statekit": "define", "testkit": "equal", "treeview": "new", "xlsx": "open",
 }
 VIEWS = {
     "kit": 'p.Button{id="example",text="OK"}',
@@ -50,15 +50,15 @@ def applications(folder, cli, env, items):
     for item in items:
         shutil.copyfile(REGISTRY.parent / item["file"], registry / item["file"])
     all_native = {i["name"] for i in items if i["native"]}
-    for project in ("orders", "documents", "files"):
+    for project in ("orders", "documents", "files", "shared"):
         example = ROOT / "examples" / project
         expected = tomllib.loads((example / "louvre.toml").read_text(encoding="utf-8"))
         direct = set(expected["dependencies"])
-        native = set(expected["native-dependencies"])
+        native = set(expected.get("native-dependencies", {}))
         root = folder / project
         shutil.copytree(example / "src", root / "src")
         spec = ['entry="src/main.luau"', '[package]', 'name="Probe"', '[permissions]']
-        spec.extend(f"{key}=true" for key in expected["permissions"] if expected["permissions"][key])
+        spec.extend(f"{key}=true" for key, enabled in expected.get("permissions", {}).items() if enabled)
         for section in ("dependencies", "native-dependencies"):
             spec.append(f"[{section}]")
             for item in items:
