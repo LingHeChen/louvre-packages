@@ -10,7 +10,9 @@ local function checkName(name: string)
         "expected a non-empty name without ':'")
 end
 
-local function make(scope: any, setup: (any) -> any, signal: (string, any) -> state.State<any>, remove: () -> ())
+type Signal = (string, any, ((any) -> boolean)?) -> state.State<any>
+
+local function make(scope: any, setup: (any) -> any, signal: Signal, remove: () -> ())
     local fields: {[string]: Field} = {}
     local live, serial = state.new(true), state.new(0)
     local building = true
@@ -45,7 +47,7 @@ local function make(scope: any, setup: (any) -> any, signal: (string, any) -> st
             return frozen
         end
         local initial = prepare(value)
-        local source = signal(name, initial)
+        local source = signal(name, initial, validate)
         fields[name] = { signal = source, initial = initial, prepare = prepare }
         return table.freeze({
             get = function()
@@ -148,6 +150,20 @@ local function scope(namespace: string?)
     local alive = state.new(true)
     local building: {[string]: boolean} = {}
     local owner: any = {}
+    -- The VM imports named scalars after setup and before it runs startup
+    -- tasks. Recheck just the imported values against the new code once,
+    -- before the first render, without keeping a permanent watcher.
+    local restore: {[string]: () -> ()}? = nil
+    if namespace then
+        restore = {}
+        async(function()
+            local checks = restore
+            restore = nil
+            if checks and alive:get() then
+                for _, check in pairs(checks) do check() end
+            end
+        end)
+    end
     local function lookup()
         assert(alive:get(), "disposed scope")
         return registry:get()
@@ -159,18 +175,31 @@ local function scope(namespace: string?)
             return entries[id].model
         end
         assert(not building[id], "circular store setup: " .. id)
-        local function signal(name: string, initial: any): state.State<any>
+        local function signal(name: string, initial: any, validate: ((any) -> boolean)?): state.State<any>
             if not namespace or type(initial) == "table" then return state.new(initial) end
             local key = "statekit:" .. namespace .. ":" .. id .. ":" .. name
             local all = hot:get()
-            if all[key] then
-                all[key]:set(initial)
-                return all[key]
+            local cell = all[key]
+            if cell then
+                cell:set(initial)
+            else
+                cell = state.new(initial, key)
+                local nextHot = table.clone(all)
+                nextHot[key] = cell
+                hot:set(nextHot)
             end
-            local cell = state.new(initial, key)
-            local nextHot = table.clone(all)
-            nextHot[key] = cell
-            hot:set(nextHot)
+            local checks = restore
+            if checks and validate then
+                local check = validate
+                checks[key] = function()
+                    local current = cell:get()
+                    if current == initial then return end
+                    local ok, allowed = pcall(check, current)
+                    if not ok or allowed ~= true then cell:set(initial) end
+                end
+            elseif checks then
+                checks[key] = nil
+            end
             return cell
         end
         local function remove()

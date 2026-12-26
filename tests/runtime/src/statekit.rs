@@ -219,6 +219,43 @@ fn optional_named_scope_restores_scalars_and_rejects_a_broken_reload() -> Result
 }
 
 #[test]
+fn hot_reload_checks_each_restored_field_before_the_first_frame() -> Result<()> {
+    let code = r#"
+        local kit, ui = require("statekit"), require("ui")
+        local workspace = kit.scope("job")
+        local useJob = kit.define("orders", function(s)
+            return {
+                count = s:state("count", 1, function(n) return n <= 100 end),
+                note = s:state("note", "", function(t) return #t < 200 end),
+                flag = s:state("flag", true, function(b) return true end),
+            }
+        end)
+        local job = useJob(workspace)
+        local beforeFirstFrame
+        async(function() beforeFirstFrame = job.count:get() end)
+        return ui.Button { id="job", text=ui.binding(function()
+            local snap = job:snapshot()
+            return string.format("%d/%d/%s/%s", beforeFirstFrame, snap.count, snap.note, tostring(snap.flag))
+        end), onClick=function() job:patch({count=100, note="开票", flag=false}) end }
+    "#;
+    let mut app = run(code, &["statekit"])?;
+    app.dispatch("job", Event::Press)?;
+    assert_eq!(app.frame().find("job").unwrap().text, "1/100/开票/false");
+    let stricter = code.replace("n <= 100", "n <= 9");
+    app.reload_bundle(bundle(&stricter, &["statekit"])?)?;
+    assert_eq!(app.frame().find("job").unwrap().text, "1/1/开票/false");
+    assert!(app.dispatch("job", Event::Press).is_err());
+    app.reload_bundle(bundle(code, &["statekit"])?)?;
+    assert_eq!(app.frame().find("job").unwrap().text, "1/1/开票/false");
+    app.dispatch("job", Event::Press)?;
+    let throws = code.replace("return n <= 100", "assert(n <= 9); return true");
+    app.reload_bundle(bundle(&throws, &["statekit"])?)?;
+    assert_eq!(app.frame().find("job").unwrap().text, "1/1/开票/false");
+    assert_eq!(app.pending_tasks(), 0);
+    app.unmount()
+}
+
+#[test]
 fn persistence_filters_fields_and_rejects_stale_reads_busy_writes_and_invalid_data() -> Result<()> {
     let mut app = run(
         r#"
