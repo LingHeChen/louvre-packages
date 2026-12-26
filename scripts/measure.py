@@ -9,7 +9,7 @@ import tempfile
 import tomllib
 
 from pack import current_target, digest
-from verify import CLI, MAC, REGISTRY, SUFFIX, WINDOWS, check, command, profile
+from verify import CLI, MAC, REGISTRY, ROOT, SUFFIX, WINDOWS, check, command, profile
 
 
 # Exercise a direct public export, without requesting access to a real file or
@@ -39,6 +39,53 @@ def disk_size(path):
     if path.is_file():
         return path.stat().st_size
     return sum(p.stat().st_size for p in path.rglob("*") if p.is_file() and not p.is_symlink())
+
+
+def applications(folder, cli, env, items):
+    # Keep the registry, app name, user code and declared dependencies fixed
+    # between the two runs. Only the optimizer flag changes.
+    data = []
+    registry = folder / "registry"
+    registry.mkdir()
+    for item in items:
+        shutil.copyfile(REGISTRY.parent / item["file"], registry / item["file"])
+    all_native = {i["name"] for i in items if i["native"]}
+    for project in ("orders", "documents", "files"):
+        example = ROOT / "examples" / project
+        expected = tomllib.loads((example / "louvre.toml").read_text(encoding="utf-8"))
+        direct = set(expected["dependencies"])
+        native = set(expected["native-dependencies"])
+        root = folder / project
+        shutil.copytree(example / "src", root / "src")
+        spec = ['entry="src/main.luau"', '[package]', 'name="Probe"', '[permissions]']
+        spec.extend(f"{key}=true" for key in expected["permissions"] if expected["permissions"][key])
+        for section in ("dependencies", "native-dependencies"):
+            spec.append(f"[{section}]")
+            for item in items:
+                if item["native"] == (section == "native-dependencies"):
+                    spec.append(f'{item["name"]} = {{ path = "../registry/{item["file"]}" }}')
+        (root / "louvre.toml").write_text("\n".join(spec) + "\n", encoding="utf-8")
+        command([cli, "sync", "--allow-native", "--offline"], root, env)
+        binary = root / ("Probe" + SUFFIX)
+        case = {"name": project}
+        for mode in ("none", "auto"):
+            flag = "--optimize=" + mode
+            info = json.loads(command([cli, "analyze", "--json", flag], root, env))
+            kept = {p["name"] for p in info["packages"] if p["retained"]}
+            check(not info["fallbacks"], info["fallbacks"])
+            check(kept == (direct | native if mode == "auto" else {i["name"] for i in items}), kept)
+            check(set(info["native"]) == (native if mode == "auto" else all_native), info["native"])
+            command([cli, "build", flag, "--force", "-o", binary], root, env)
+            exe = binary / "Contents/MacOS/LouvreRuntime" if MAC else binary
+            check("nodes" in command([exe, "--louvre-check"], folder, env), project)
+            case[mode] = dict(bytes=disk_size(binary), packages=sorted(kept), workers=sorted(info["native"]),
+                              worker_bytes=info["totals"]["worker_bytes_after"])
+        print(f'{project:12} {case["none"]["bytes"]:>10,} -> {case["auto"]["bytes"]:>10,}'
+              f'   {case["auto"]["workers"]}', flush=True)
+        check(case["auto"]["bytes"] < case["none"]["bytes"], project)
+        data.append(case)
+        shutil.rmtree(root)
+    return data
 
 
 def measure(output):
@@ -101,6 +148,7 @@ def measure(output):
             print(f'{case["name"]:12} {case["none"]["bytes"]:>10,} -> {case["auto"]["bytes"]:>10,}'
                   f'   {case["auto"]["template"]}', flush=True)
             shutil.rmtree(root)
+        results["applications"] = applications(folder, cli, env, items)
     output.parent.mkdir(exist_ok=True, parents=True)
     output.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
 

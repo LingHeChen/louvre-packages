@@ -7,10 +7,6 @@ on:
         description: Successful Native packages run ID from main
         type: string
         required: true
-      cli_run:
-        description: Successful Native CLI run ID for the pinned Louvre UI commit
-        type: string
-        required: true
       verify_sources:
         description: Also compile all native packages from the reviewed public source commit
         type: boolean
@@ -21,6 +17,8 @@ permissions:
   actions: read
 
 env:
+  RUSTUP_TOOLCHAIN: '1.97.0'
+  CARGO_INCREMENTAL: '0'
   PYTHONUTF8: '1'
   CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
   CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
@@ -33,20 +31,20 @@ jobs:
     timeout-minutes: 8
     outputs:
       revision: ${{ steps.check.outputs.revision }}
+      framework: ${{ steps.check.outputs.framework }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Check both workflow runs before executing artifacts
+      - name: Verify package provenance and the pinned framework source
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_RUN: ${{ inputs.package_run }}
-          CLI_RUN: ${{ inputs.cli_run }}
         run: |
           set -euo pipefail
-          [[ $CLI_RUN =~ ^[0-9]+$ && $PACKAGE_RUN =~ ^[0-9]+$ ]]
+          [[ $PACKAGE_RUN =~ ^[0-9]+$ ]]
           framework=$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["dependencies"]["louvre-ui"]["rev"])')
           validate() {
             gh api "repos/$1/actions/runs/$2" |
@@ -55,11 +53,12 @@ jobs:
                   and .path == $path and (.event == "push" or .event == "workflow_dispatch")
                   and .status == "completed" and .conclusion == "success") | .head_sha'
           }
-          [[ $(validate LingHeChen/louvre-ui "$CLI_RUN" cli) == "$framework" ]]
+          [[ $framework =~ ^[0-9a-f]{40}$ ]]
           revision=$(validate "$GITHUB_REPOSITORY" "$PACKAGE_RUN" packages)
           git merge-base --is-ancestor "$revision" HEAD
           git diff --exit-code "$revision" HEAD -- packages extensions crates vendor tests examples \
             Cargo.toml Cargo.lock LICENSE scripts/pack.py scripts/native_ci.py .github/workflows/packages.yml
+          echo "framework=$framework" >> "$GITHUB_OUTPUT"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "Testing framework $framework with registry $revision"
 
@@ -67,7 +66,7 @@ jobs:
     name: Desktop / ${{ matrix.platform }}
     needs: provenance
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 55
+    timeout-minutes: 200
     defaults:
       run:
         shell: bash
@@ -86,14 +85,20 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.13'
-      - name: Get the native CLI for this runner
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - name: Restore only the verified CLI archive for this exact commit
+        id: cli
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
-          name: cli-${{ matrix.triple }}
-          repository: LingHeChen/louvre-ui
-          run-id: ${{ inputs.cli_run }}
-          github-token: ${{ github.token }}
           path: target/artifact
+          key: cli-v1-${{ matrix.triple }}-${{ env.RUSTUP_TOOLCHAIN }}-${{ needs.provenance.outputs.framework }}
+      - name: Check out the pinned public framework
+        if: steps.cli.outputs.cache-hit != 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: LingHeChen/louvre-ui
+          ref: ${{ needs.provenance.outputs.framework }}
+          path: target/framework
+          persist-credentials: false
       - name: Use the same portable packages on all four hosts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -101,13 +106,66 @@ jobs:
           run-id: ${{ inputs.package_run }}
           github-token: ${{ github.token }}
           path: dist
-      - name: Set up native Linux display tests
+      - name: Set up native Linux build and display tests
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxkbcommon-x11-0 libx11-xcb1 \
-            libwayland-client0 libfontconfig1 libvulkan1 mesa-vulkan-drivers \
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libfontconfig1-dev libfreetype-dev libglib2.0-dev \
+            libwayland-dev libx11-dev libxcb1-dev libx11-xcb-dev libxcb-xkb-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libxrandr-dev libxi-dev \
+            libvulkan-dev mesa-vulkan-drivers libegl-dev libssl-dev \
             xvfb xauth xdotool dbus-x11 fonts-dejavu-core fonts-noto-cjk
+      - name: Set up Metal and loadable build-time macros
+        if: runner.os == 'macOS'
+        run: |
+          echo "CARGO_PROFILE_RELEASE_BUILD_OVERRIDE_STRIP=none" >> "$GITHUB_ENV"
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            export DEVELOPER_DIR=/Applications/Xcode_16.4.app/Contents/Developer
+            echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
+          fi
+          if ! xcrun -sdk macosx metal --version; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun -sdk macosx metal --version
+          fi
+      - name: Select the native Rust toolchain
+        if: steps.cli.outputs.cache-hit != 'true' || inputs.verify_sources
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustc -vV | grep -Fx "host: ${{ matrix.triple }}"
+      - name: Compile all runtime templates and verify the development CLI
+        if: steps.cli.outputs.cache-hit != 'true'
+        working-directory: target/framework
+        env:
+          TRIPLE: ${{ matrix.triple }}
+          EXPECTED: ${{ needs.provenance.outputs.framework }}
+        run: |
+          set -euo pipefail
+          [[ $(git rev-parse HEAD) == "$EXPECTED" ]]
+          CARGO_PROFILE_RELEASE_LTO=fat CARGO_PROFILE_RELEASE_OPT_LEVEL=z CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 \
+            cargo build --release --locked --target "$TRIPLE" -p louvre-sqlite -p louvre-regex
+          runtime="target/$TRIPLE/release"
+          worker_path="$(cd "$runtime" && pwd)"
+          cli="$runtime/louvre"
+          if [[ $RUNNER_OS == Windows ]]; then
+            worker_path="$(cygpath -w "$worker_path")"
+            cli="$cli.exe"
+          fi
+          python -B scripts/build_runtimes.py "$runtime/runners.bin" --target "$TRIPLE"
+          export LOUVRE_NATIVE_DIR="$worker_path"
+          export LOUVRE_RUNTIME_ARCHIVE="$worker_path/runners.bin"
+          cargo build --release --locked --target "$TRIPLE" -p louvre-cli --features desktop
+          cargo test --release --locked --target "$TRIPLE" -p louvre-cli --features desktop --lib
+          python -B scripts/smoke_optimize.py "$cli"
+          python -B scripts/cli_dist.py "$cli"
+          mkdir -p ../artifact
+          cp dist/louvre-ui-* ../artifact/
+      - name: Cache only this host's CLI archive for repeat verification
+        if: steps.cli.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: target/artifact
+          key: ${{ steps.cli.outputs.cache-primary-key }}
       - name: Check types with the Luau version embedded by the framework
         if: runner.os == 'Linux'
         run: |
@@ -116,11 +174,6 @@ jobs:
           unzip -j target/luau.zip luau-analyze -d target
           chmod +x target/luau-analyze
           echo "LUAU_ANALYZE=$PWD/target/luau-analyze" >> "$GITHUB_ENV"
-      - name: Install Cargo only for the optional source test
-        if: inputs.verify_sources
-        run: |
-          rustup toolchain install 1.97.0 --profile minimal
-          echo RUSTUP_TOOLCHAIN=1.97.0 >> "$GITHUB_ENV"
       - name: Validate offline installs, pruning and native desktop packages
         env:
           REVISION: ${{ needs.provenance.outputs.revision }}

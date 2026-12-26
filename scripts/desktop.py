@@ -92,6 +92,7 @@ def main():
         run("scripts/measure.py", "--out", "target/downloads/measure-" + args.platform + ".json", env=env)
         if args.gui:
             check_window(tools, cli)
+            run("docs/http/check.py", env=env)
         if args.github:
             run("scripts/github_source.py", args.revision, env=env)
         run("scripts/sdk.py", tools, "--revision", args.revision, env=env)
