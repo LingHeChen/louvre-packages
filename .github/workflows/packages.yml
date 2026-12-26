@@ -1,0 +1,116 @@
+name: Native packages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', 'README.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-packages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  RUSTUP_TOOLCHAIN: '1.97.0'
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+  MACOSX_DEPLOYMENT_TARGET: '13.0'
+  PYTHONUTF8: '1'
+  REQUIRE_REPLAY: '1'
+  VERIFY_FILES: '1'
+  LOUVRE_FRAMEWORK: 56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe
+
+jobs:
+  test:
+    name: Check ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, platform: macos-arm64}
+          - {os: macos-15-intel, platform: macos-x64}
+          - {os: windows-2025, platform: windows-x64}
+          - {os: ubuntu-24.04, platform: linux-x64}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: LingHeChen/louvre-ui
+          ref: ${{ env.LOUVRE_FRAMEWORK }}
+          path: target/framework
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Install build and independent file validation tools
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+          python -m pip install -r scripts/requirements.txt
+      - name: Test packages and Luau lifecycle on this host
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --locked --all-targets -- -D warnings
+          cargo test --locked --workspace
+      - name: Test release workers and offline consumers
+        run: python -B -u scripts/native_ci.py ${{ matrix.platform }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: worker-${{ matrix.platform }}
+          path: target/verified-workers/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Pass the Linux packaging CLI to assembly
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: packaging-cli
+          path: target/framework/target/debug/louvre
+          retention-days: 3
+          if-no-files-found: error
+
+  registry:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: worker-*
+          path: workers
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: packaging-cli
+          path: cli
+      - name: Validate and assemble the four native targets
+        run: |
+          python -m pip install -r scripts/requirements.txt
+          chmod +x cli/louvre
+          export LOUVRE="$PWD/cli/louvre"
+          python -B scripts/pack.py --workers workers --universal
+          python -B scripts/verify.py --headless
+          (cd dist && sha256sum --check SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: louvre-packages-universal
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline consumer test. Never calls Cargo, even when testing native packages."""
+import argparse
 import hashlib
 import json
 import os
@@ -47,7 +48,7 @@ def profile(root):
     return env
 
 
-def verify():
+def verify(headless=False):
     if not CLI:
         raise SystemExit("Set LOUVRE to a precompiled CLI")
     items = tomllib.loads(REGISTRY.read_text(encoding="utf-8"))["package"]
@@ -120,6 +121,10 @@ def verify():
                 elif name == "files":
                     from file_app import check as files
                     files(work, cli, env)
+            if headless:
+                check(lock == (work / "louvre.lock").read_bytes(), f"changed lock in {name}")
+                print(f"{name} · restored and checked headlessly")
+                continue
             report = json.loads(run(work, "analyze", "--json"))
             check(not report["fallbacks"], (name, report["fallbacks"]))
             app = dist / (name + SUFFIX)
@@ -147,4 +152,6 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--headless", action="store_true", help="check the consumer and UI without the desktop build step")
+    verify(parser.parse_args().headless)
