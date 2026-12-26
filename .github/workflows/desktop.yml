@@ -11,12 +11,17 @@ on:
         description: Also compile all native packages from the reviewed public source commit
         type: boolean
         default: false
+      verify_links:
+        description: Also compare separate and linked workers (includes source verification)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   actions: read
 
 env:
+  LOUVRE_CLI_REVISION: 421d404ebd711990ac96a5540f1dad78749a4db1
   RUSTUP_TOOLCHAIN: '1.97.0'
   CARGO_INCREMENTAL: '0'
   PYTHONUTF8: '1'
@@ -45,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ $PACKAGE_RUN =~ ^[0-9]+$ ]]
-          framework=$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["dependencies"]["louvre-ui"]["rev"])')
+          framework="$LOUVRE_CLI_REVISION"
           validate() {
             gh api "repos/$1/actions/runs/$2" |
               jq -er --arg repo "$1" --arg path ".github/workflows/$3.yml" '
@@ -130,7 +135,7 @@ jobs:
             xcrun -sdk macosx metal --version
           fi
       - name: Select the native Rust toolchain
-        if: steps.cli.outputs.cache-hit != 'true' || inputs.verify_sources
+        if: steps.cli.outputs.cache-hit != 'true' || inputs.verify_sources || inputs.verify_links
         run: |
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           rustc -vV | grep -Fx "host: ${{ matrix.triple }}"
@@ -161,6 +166,9 @@ jobs:
           python -B scripts/cli_dist.py "$cli"
           mkdir -p ../artifact
           cp dist/louvre-ui-* ../artifact/
+          # The custom compiler uses a separate target per mode. Release the
+          # framework build tree before exercising it on small hosted disks.
+          cargo clean --release --target "$TRIPLE"
       - name: Cache only this host's CLI archive for repeat verification
         if: steps.cli.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -178,11 +186,13 @@ jobs:
       - name: Validate offline installs, pruning and native desktop packages
         env:
           REVISION: ${{ needs.provenance.outputs.revision }}
-          VERIFY_SOURCE: ${{ inputs.verify_sources }}
+          VERIFY_SOURCE: ${{ inputs.verify_sources || inputs.verify_links }}
+          VERIFY_LINKS: ${{ inputs.verify_links }}
         run: |
           python -m pip install -r scripts/requirements.txt
           args=( -B -u scripts/desktop.py "${{ matrix.platform }}" "$REVISION" --archive target/artifact )
           if [[ $VERIFY_SOURCE == true ]]; then args+=( --github ); fi
+          if [[ $VERIFY_LINKS == true ]]; then args+=( --links ); fi
           case "$RUNNER_OS" in
             Windows) python "${args[@]}" --gui ;;
             Linux)

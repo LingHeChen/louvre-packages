@@ -53,6 +53,6 @@
 ./louvre tree demo
 ```
 
-包接口和示例见 `packages/` 与 `extensions/*/package/`。开发包来自 Actions，未经发行签名或 Apple 公证。各组件的许可证随包附带。框架声明在 `licenses/framework/`，项目和 CLI 的完整提交号见 `BUILD.json`。
+包接口和示例见 `packages/` 与 `extensions/*/package/`。开发包来自 Actions，未经发行签名或 Apple 公证。各组件的许可证随包附带。框架声明在 `licenses/framework/`。在 `BUILD.json` 中，`packages` 对应包源码，`framework` 对应打包用的 CLI，`sdk` 对应 Rust 扩展构建时的框架版本。还可以核对 CLI 和索引的 SHA-256。
 
 [包仓库](https://github.com/LingHeChen/louvre-packages) · [框架仓库](https://github.com/LingHeChen/louvre-ui)

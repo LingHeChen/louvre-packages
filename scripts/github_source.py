@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 
@@ -31,7 +32,7 @@ def manifest(revision):
     return "\n".join(sections) + "\n"
 
 
-def verify(revision):
+def verify(revision, links=None, gui=False):
     if not CLI:
         raise SystemExit("Set LOUVRE to the desktop CLI")
     if not re.fullmatch("[a-f0-9]{40}", revision):
@@ -72,8 +73,15 @@ def verify(revision):
             apps.append(app)
             totals = info["totals"]
             print(f"{project} · {totals['packages_before']} → {totals['packages_after']} packages · {expected}")
+        if links:
+            sys.path.insert(0, str(ROOT / "docs/measurements"))
+            import linked
+            linked.build(work, folder / "modes", build)
+            check(lock == (work / "louvre.lock").read_bytes(), "linking modified lock")
         shutil.rmtree(work)
         shutil.rmtree(isolated["LOUVRE_HOME"], ignore_errors=True)
+        if links:
+            linked.verify(folder / "modes", revision, links, gui)
         for app in apps:
             exe = app / "Contents/MacOS/LouvreRuntime" if MAC else app
             check(json.loads(command([exe, "--louvre-inspect"], folder, isolated))["nodes"], app)
@@ -83,4 +91,9 @@ def verify(revision):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("revision", help="review this commit before authorizing its native build scripts")
-    verify(parser.parse_args().revision)
+    parser.add_argument("--links", type=Path, help="measure auto, size and five linked libraries, saving JSON")
+    parser.add_argument("--gui", action="store_true", help="also open and drive the three desktop builds")
+    args = parser.parse_args()
+    if args.gui and not args.links:
+        parser.error("--gui requires --links")
+    verify(args.revision, args.links, args.gui)

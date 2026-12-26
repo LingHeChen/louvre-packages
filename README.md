@@ -29,7 +29,7 @@
 
 [真实工作簿截图](docs/orders-50k.png)中的 50,000 行由 Python 生成。按第一列预览去重会发现 1,000 组重复项。确认后剩 49,000 行，筛选“华东”得到 12,250 行。示例支持翻页、选中、排序、撤销、重做和导出，输出到一个新文件。
 
-> 当前为开发快照，未打正式版标签。Actions 产物有保留期限。仓库源码不包含原生二进制和生成的样例文件。只克隆源码时，请按[构建与验证指南](docs/VERIFY.md)准备 `dist`。完整功能使用 [Louvre UI 48df55a](https://github.com/LingHeChen/louvre-ui/commit/48df55a9a1689454e07f453e4bfdc69448583f3c) 对应的开发版 CLI，包含 `ui.rows` 及 `inspect --replay`。
+> 当前为开发快照，未打正式版标签。Actions 产物有保留期限。仓库源码不包含原生二进制和生成的样例文件。只克隆源码时，请按[构建与验证指南](docs/VERIFY.md)准备 `dist`。[开发版 CLI 421d404](https://github.com/LingHeChen/louvre-ui/commit/421d404ebd711990ac96a5540f1dad78749a4db1) 包含 `ui.rows`、`inspect --replay` 和同仓库多个原生包的共享依赖链接修复。
 
 ## 装进自己的项目
 
@@ -75,6 +75,8 @@ louvre add github.com/LingHeChen/louvre-packages/extensions/xlsx --source --nati
 louvre tree
 louvre sync --locked --offline
 ```
+
+同时使用多个 Rust 扩展时，可以选择[将它们链接到同一份运行时](docs/VERIFY.md#同时使用多个原生包)。该构建方式需要原生包源码和 Rust。各扩展仍在独立进程中运行。
 
 ## 包目录
 

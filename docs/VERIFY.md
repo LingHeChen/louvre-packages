@@ -1,6 +1,6 @@
 # 安装、构建与复验
 
-面向使用开发版 CLI 的应用开发者和包维护者。只想运行现有示例可以看[离线开发包说明](START.md)。版本组合为 [Louvre UI 48df55a](https://github.com/LingHeChen/louvre-ui/tree/48df55a9a1689454e07f453e4bfdc69448583f3c) 与 [Louvre Packages e34d3f0](https://github.com/LingHeChen/louvre-packages/tree/e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a)。开发版 CLI 的版本号可能与旧版相同。请以开发包内 `BUILD.json` 的提交号为准，也可以用 `louvre help` 确认 `inspect` 提供 `--replay`。
+面向使用开发版 CLI 的应用开发者和包维护者。只想运行现有示例可以看[离线开发包说明](START.md)。本次使用 [CLI 421d404](https://github.com/LingHeChen/louvre-ui/tree/421d404ebd711990ac96a5540f1dad78749a4db1) 与 [Louvre Packages e34d3f0](https://github.com/LingHeChen/louvre-packages/tree/e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a)。后者使用 [Rust SDK 48df55a](https://github.com/LingHeChen/louvre-ui/tree/48df55a9a1689454e07f453e4bfdc69448583f3c)。从 SDK 对应提交到该 CLI，只有 CLI 打包逻辑和文档发生变化。开发版 CLI 的版本号可能与旧版相同。请以开发包内 `BUILD.json` 的提交号为准，也可以用 `louvre help` 确认 `inspect` 提供 `--replay`。
 
 已用 [v0.5.0 正式版](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 在 Apple Silicon Mac 上分别用 arm64 原生程序和 Rosetta 运行的 x64 程序验证过离线安装 15 个包、检查类型、构建 6 个示例并启动成品自检。这是实测过的兼容版本。正式版没有 `inspect --replay`。没有 `ui.rows` 时，数据表和树形视图会使用分页的滚动列表。要复现实测数据和事件回放，请使用开发包内的 CLI。
 
@@ -100,6 +100,27 @@ python3 -B scripts/notices.py --check
 python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
 ```
 
+## 同时使用多个原生包
+
+常规打包使用预编译的独立扩展，无需 Rust。若应用确实需要同时处理 Word 和 PowerPoint，可以在有 Rust 工具链的构建机上从同一提交安装两个扩展的源码。安装前请先审阅该提交及构建脚本。以下命令适用于已在入口引用 `docx` 和 `pptx`、尚未添加这两个依赖的项目。
+
+```sh
+louvre add github.com/LingHeChen/louvre-packages/extensions/docx --source --native --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
+louvre add github.com/LingHeChen/louvre-packages/extensions/pptx --source --native --rev e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
+louvre analyze --optimize=size --link-native docx --link-native pptx --json
+louvre build --optimize=size --link-native docx --link-native pptx
+```
+
+检查 `linked_workers` 列表会看到两个扩展。运行时通过同一个可执行文件启动独立的子进程。构建时，Cargo 可以复用它们共享的 OOXML 库。只有仓库、固定提交和源码树摘要一致时才共享源码目录，每个包仍单独授权。已有预编译依赖的项目可以保留原有的默认打包方式。
+
+在生态包仓库中，以下命令会安装全部 15 个源码包，将[同一应用](measurements/linked.luau)按默认、`size`、`size` 加五个 `--link-native` 三种方式分别打包。此项需要 Rust 和完整的桌面编译环境。
+
+```sh
+python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a --links target/linked.json --gui
+```
+
+[复验脚本](measurements/linked.py)在移除项目和编译缓存后启动三个成品自检，通过合并后的可执行文件直接调用五个扩展，复核 50,000 行工作簿、跨格式段落、隐藏幻灯片及演讲者备注、目录和 ZIP 内容。有桌面时，`--gui` 还会逐一启动三个窗口，检查每个应用生成的 ZIP 和解压文件。无图形环境可省略该参数。
+
 ## 权限与边界
 
 - 纯 Luau 包无需原生授权。写作台用自己的存储目录保存内容。SQLite 示例仅使用内存数据库。表格、文档和文件示例声明 `dialog`，文件示例还声明 `shell` 用于定位文件。
@@ -111,12 +132,12 @@ python3 -B scripts/github_source.py e34d3f049a10d53d4c0b8ad8d64eb9cc3f20921a
 
 [Native packages](../.github/workflows/packages.yml) 在四个原生主机跑 Rust、文件和无窗口测试，收集通过测试的原生扩展，验证平台文件头、包声明和逐个二进制字节，再组装通用索引。该流程中的无窗口 CLI 仅供组装和验收。
 
-[Desktop consumers](../.github/workflows/desktop.yml) 接收一次已成功的 Native packages 主分支运行编号。它检查索引的来源仓库、分支、工作流和工作区文件，读取 `Cargo.toml` 中锁定的框架提交，在四个平台独立构建开发版 CLI。只有同一框架提交、目标和工具链的 CLI 归档会复用缓存。每端都执行离线安装、回放、打包、体积测试和开发包解压复测。Windows 和 Linux 另开窗口验证热更新和 HTTP。托管的 macOS 环境不保证有 Metal 显示设备，采用无窗口运行和签名结构检查。
+[Desktop consumers](../.github/workflows/desktop.yml) 接收一次已成功的 Native packages 主分支运行编号。它检查索引的来源仓库、分支、工作流和工作区文件，按工作流的 `LOUVRE_CLI_REVISION` 在四个平台独立构建开发版 CLI。只有同一框架提交、目标和工具链的 CLI 归档会复用缓存。每端都执行离线安装、回放、打包、体积测试和开发包解压复测。Windows 和 Linux 另开窗口验证热更新和 HTTP。托管的 macOS 环境不保证有 Metal 显示设备，采用无窗口运行和签名结构检查。
 
-启用 `verify_sources` 还会通过 GitHub 源码模式拉取并编译五个原生扩展。以下命令适用于有权限的仓库维护者。将编号替换为保留期内对应提交的 Native packages 运行编号。
+启用 `verify_sources` 还会通过 GitHub 源码模式拉取并编译五个原生扩展。`verify_links` 包含源码模式，并增加三种构建的体积和功能对比。以下命令适用于有权限的仓库维护者。将编号替换为保留期内对应提交的 Native packages 运行编号。
 
 ```sh
-gh workflow run desktop.yml --ref main -f package_run=51984351362 -f verify_sources=true
+gh workflow run desktop.yml --ref main -f package_run=51984351362 -f verify_links=true
 ```
 
 工作流均不创建标签或发布版本。开发包只保留在 Actions 临时构件中，下载后请核对同目录的 `.sha256` 文件。

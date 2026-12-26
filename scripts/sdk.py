@@ -2,6 +2,7 @@
 """Assemble and re-open a native, offline developer kit. Never publishes it."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -15,7 +16,7 @@ from pack import architecture, current_target, digest, TARGETS
 from verify import MAC, REGISTRY, ROOT, SUFFIX, WINDOWS, check, command, profile
 
 EXT = ".exe" if WINDOWS else ""
-FRAMEWORK = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["dependencies"]["louvre-ui"]["rev"]
+SDK = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]["dependencies"]["louvre-ui"]["rev"]
 
 
 def copy(source, destination):
@@ -84,7 +85,12 @@ def prepare(root, tools, revision, scratch):
         if pinned is not None:
             check(pinned == prior.read_bytes(), f"changed checked-in lock for {example.name}")
         check(not (example / ".louvre").exists(), "unexpected cache in kit")
-    build = dict(platform=current_target(), packages=revision, framework=FRAMEWORK,
+    # Native workers depend on the Rust SDK. The consumer CLI can pick up
+    # later packaging fixes without changing the registry or its lockfiles.
+    framework = os.getenv("LOUVRE_CLI_REVISION")
+    if framework is not None:
+        check(re.fullmatch(r"[a-f0-9]{40}", framework), "provide the full CLI revision")
+    build = dict(platform=current_target(), packages=revision, framework=framework, sdk=SDK,
                  cli_sha256=digest(cli), registry_sha256=digest(REGISTRY))
     (root / "BUILD.json").write_bytes((json.dumps(build, indent=2) + "\n").encode())
 

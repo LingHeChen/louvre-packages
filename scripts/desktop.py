@@ -79,7 +79,10 @@ def main():
     source.add_argument("--tools", type=Path)
     parser.add_argument("--gui", action="store_true", help="probe real desktop windows and hot reload")
     parser.add_argument("--github", action="store_true", help="also compile the reviewed GitHub sources")
+    parser.add_argument("--links", action="store_true", help="also build and measure the five-worker application")
     args = parser.parse_args()
+    if args.links and not args.github:
+        parser.error("--links requires --github")
     check(args.platform == current_target(), f"unexpected host {current_target()}")
     with tempfile.TemporaryDirectory(prefix="louvre-cli-") as tmp:
         tools = args.tools.resolve() if args.tools else extract_cli(args.archive.resolve(), Path(tmp))
@@ -97,7 +100,12 @@ def main():
             check_window(tools, cli)
             run("docs/http/check.py", env=env)
         if args.github:
-            run("scripts/github_source.py", args.revision, env=env)
+            extra = []
+            if args.links:
+                extra = ["--links", "target/downloads/linked-" + args.platform + ".json"]
+                if args.gui:
+                    extra.append("--gui")
+            run("scripts/github_source.py", args.revision, *extra, env=env)
         run("scripts/sdk.py", tools, "--revision", args.revision, env=env)
 
 
