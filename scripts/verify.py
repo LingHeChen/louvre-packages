@@ -33,9 +33,13 @@ def command(argv, cwd, env, expected=True):
 
 
 def profile(root):
-    env = os.environ.copy()
+    env = {key: value for key, value in os.environ.items()
+           if not key.upper().startswith(("LOUVRE_", "CARGO", "RUST", "GH_", "GITHUB_"))}
+    env["CARGO_HOME"] = str(root / "no-cargo")
+    env["RUSTUP_HOME"] = str(root / "no-rustup")
     env["LOUVRE_HOME"] = str(root / "home")
-    env["PATH"] = str(Path(env["SystemRoot"]) / "System32") if WINDOWS else "/usr/bin:/bin:/usr/sbin:/sbin"
+    # os.environ is case insensitive on Windows, but its plain dict copy is not.
+    env["PATH"] = str(Path(os.environ["SYSTEMROOT"]) / "System32") if WINDOWS else "/usr/bin:/bin:/usr/sbin:/sbin"
     # macOS provides a cargo shim in /usr/bin. Substitute failing probes.
     tools = root / "no-rust"
     tools.mkdir()

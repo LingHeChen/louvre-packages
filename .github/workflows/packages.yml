@@ -3,7 +3,14 @@ name: Native packages
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', 'README.md']
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/workflows/desktop.yml'
+      - 'scripts/desktop.py'
+      - 'scripts/measure.py'
+      - 'scripts/github_source.py'
+      - 'scripts/sdk.py'
   pull_request:
   workflow_dispatch:
 
@@ -12,7 +19,7 @@ permissions:
 
 concurrency:
   group: native-packages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   RUSTUP_TOOLCHAIN: '1.97.0'
