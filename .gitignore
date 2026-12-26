@@ -1,0 +1,9 @@
+.DS_Store
+/.venv/
+/target/
+dist/
+.louvre/
+__pycache__/
+*.pyc
+*.lvpk
+/extensions/*/package/bin/

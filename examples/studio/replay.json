@@ -1,0 +1,19 @@
+[
+  {"op":"expect","id":"body","timeout_ms":5000},
+  {"op":"input","id":"title","text":""},
+  {"op":"press","id":"save"},
+  {"op":"expect","id":"error"},
+  {"op":"input","id":"title","text":"雨后的山"},
+  {"op":"input","id":"body","text":"山间小记\n第二行"},
+  {"op":"expect","id":"length","text":"8 字符"},
+  {"op":"press","id":"nav.settings"},
+  {"op":"press","id":"dark"},
+  {"op":"expect","id":"dark","checked":true},
+  {"op":"input","id":"by","text":"清禾"},
+  {"op":"press","id":"nav.write"},
+  {"op":"press","id":"save"},
+  {"op":"expect","id":"status","text":"已同步到本机","timeout_ms":5000},
+  {"op":"input","id":"body","text":"新内容"},
+  {"op":"press","id":"reset"},
+  {"op":"expect","id":"body","text":"山间小记\n第二行"}
+]

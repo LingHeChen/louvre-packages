@@ -1,0 +1,5 @@
+[
+  {"op":"expect","id":"result","text":"3 项通过"},
+  {"op":"press","id":"run"},
+  {"op":"expect","id":"result","text":"4 项通过","timeout_ms":5000}
+]

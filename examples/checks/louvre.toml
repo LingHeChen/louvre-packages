@@ -1,0 +1,17 @@
+entry = "src/main.luau"
+
+[package]
+name = "行为测试"
+version = "0.1.0"
+identifier = "org.louvre-ui.packages.checks"
+
+[dependencies]
+testkit = { path = "../../packages/testkit" }
+query = { path = "../../packages/query" }
+forms = { path = "../../packages/forms" }
+
+[scripts]
+start = "louvre run ."
+dev = "louvre dev ."
+check = "louvre check ."
+build = "louvre build ."

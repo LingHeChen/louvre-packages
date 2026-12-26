@@ -1,0 +1,20 @@
+format = 2
+manifest_sha256 = "c1f6f6b8b41af4848097b846cdddf7d9a478d9bb68cd869643d60c801b742ce0"
+
+[[package]]
+name = "forms"
+version = "0.1.0"
+source = "path+../../packages/forms"
+sha256 = "5daa2929ecced191757fc45eaecbf8ab34fc29bf46f9a3a6467271fd2df0ab33"
+
+[[package]]
+name = "query"
+version = "0.1.0"
+source = "path+../../packages/query"
+sha256 = "85b86a90bb6ab9e906c3b3689e9c735cbbcfdea0fab694444242401bf1f1e69f"
+
+[[package]]
+name = "testkit"
+version = "0.1.0"
+source = "path+../../packages/testkit"
+sha256 = "3ab1d788d41c64f053c97454f997baf1058627d7330bec59d58ba95973724afe"

@@ -1,0 +1,26 @@
+format = 2
+manifest_sha256 = "147199ee01a8513213e4aee0e6cbf77f0efb95af831df7eb4a7e14c8e18c67e4"
+
+[[package]]
+name = "forms"
+version = "0.1.0"
+source = "path+../../packages/forms"
+sha256 = "5daa2929ecced191757fc45eaecbf8ab34fc29bf46f9a3a6467271fd2df0ab33"
+
+[[package]]
+name = "icons"
+version = "0.1.0"
+source = "path+../../packages/icons"
+sha256 = "742f918dc6d2f3002d2281769e706d369c0ad6c6db29a4a815c45b5f84c66e11"
+
+[[package]]
+name = "kit"
+version = "0.1.0"
+source = "path+../../packages/kit"
+sha256 = "100da413b14baa8feb99ac1b281d478a44af57a4f8aaa9afabf5f12fb38938c0"
+
+[[package]]
+name = "query"
+version = "0.1.0"
+source = "path+../../packages/query"
+sha256 = "85b86a90bb6ab9e906c3b3689e9c735cbbcfdea0fab694444242401bf1f1e69f"
