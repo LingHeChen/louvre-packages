@@ -1,5 +1,5 @@
 [workspace]
-members = ["tests/runtime"]
+members = ["tests/runtime", "vendor/qingban-sheet"]
 resolver = "3"
 
 [workspace.package]

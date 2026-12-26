@@ -1,0 +1,20 @@
+[package]
+name = "qingban-sheet"
+version = "0.6.11"
+edition = "2024"
+publish = false
+license-file = "LICENSE"
+
+[dependencies]
+anyhow.workspace = true
+roxmltree = "0.21.3"
+memchr = "2"
+crc32fast = "1"
+miniz_oxide = "0.9"
+quick-xml = "0.42"
+tempfile.workspace = true
+zip = { version = "2.4.2", default-features = false, features = ["deflate"] }
+encoding_rs = "0.8.35"
+
+[target.'cfg(windows)'.dependencies]
+same-file = "1"
