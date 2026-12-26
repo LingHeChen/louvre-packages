@@ -31,7 +31,7 @@ env:
   PYTHONUTF8: '1'
   REQUIRE_REPLAY: '1'
   VERIFY_FILES: '1'
-  LOUVRE_FRAMEWORK: 56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe
+  LOUVRE_FRAMEWORK: 48df55a9a1689454e07f453e4bfdc69448583f3c
 
 jobs:
   test:
@@ -71,6 +71,9 @@ jobs:
           cargo fmt --all --check
           cargo clippy --workspace --locked --all-targets -- -D warnings
           cargo test --locked --workspace
+      - name: Verify the notices shipped with each native extension
+        if: runner.os == 'Linux'
+        run: python -B scripts/notices.py --check
       - name: Test release workers and offline consumers
         run: python -B -u scripts/native_ci.py ${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

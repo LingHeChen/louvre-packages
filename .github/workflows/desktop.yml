@@ -57,7 +57,8 @@ jobs:
           revision=$(validate "$GITHUB_REPOSITORY" "$PACKAGE_RUN" packages)
           git merge-base --is-ancestor "$revision" HEAD
           git diff --exit-code "$revision" HEAD -- packages extensions crates vendor tests examples \
-            Cargo.toml Cargo.lock LICENSE scripts/pack.py scripts/native_ci.py .github/workflows/packages.yml
+            Cargo.toml Cargo.lock LICENSE scripts/pack.py scripts/native_ci.py scripts/notices.py \
+            scripts/readmes.py .github/workflows/packages.yml
           echo "framework=$framework" >> "$GITHUB_OUTPUT"
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
           echo "Testing framework $framework with registry $revision"

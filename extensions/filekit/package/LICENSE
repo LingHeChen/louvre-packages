@@ -93,7 +93,7 @@ Each dependency retains the terms listed with its own source.
 
 anyhow v1.0.105 | MIT OR Apache-2.0 | https://github.com/dtolnay/anyhow | 1, 2
 itoa v1.0.19 | MIT OR Apache-2.0 | https://github.com/dtolnay/itoa | 1, 2
-louvre-native v0.4.0 | see license file | https://crates.io/crates/louvre-native/0.4.0 | 3
+louvre-native v0.5.0 | see license file | https://github.com/LingHeChen/louvre-ui/tree/48df55a9a1689454e07f453e4bfdc69448583f3c/crates/native-sdk | 3
 memchr v2.8.4 | Unlicense OR MIT | https://github.com/BurntSushi/memchr | 4, 5
 proc-macro2 v1.0.107 | MIT OR Apache-2.0 | https://github.com/dtolnay/proc-macro2 | 1, 2
 quote v1.0.47 | MIT OR Apache-2.0 | https://github.com/dtolnay/quote | 1, 2

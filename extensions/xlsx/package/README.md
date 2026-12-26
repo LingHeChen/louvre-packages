@@ -2,9 +2,11 @@
 
 异步打开、编辑和另存 XLSX 或 CSV。CSV 不支持样式高亮，另存时保留原格式，导出时生成 XLSX。使用轻办的工作簿和数据清洗引擎。需要显式安装原生扩展。
 
+`inputPath` 指向已有工作簿，`outputPath` 指向新的副本，均为绝对路径。这里仅自动提交不需额外确认的去重结果。
+
 ```luau
 local xlsx = require("xlsx")
-async(function()
+local work = async(function()
     local book = await(xlsx.open(inputPath))
     local view = await(book:page({header=true, filter={column=2, value="华东"}, totalColumn=4}))
     print(view.total, view.summary)
@@ -16,6 +18,8 @@ async(function()
     await(book:close())
 end)
 ```
+
+用 `await(work)` 在异步作用域中等待任务完成，失败时可通过 `pcall` 显示错误。
 
 路径使用绝对路径。工作簿最多同时打开 8 个。sheet、行和列从 1 开始，分页 offset 从 0 开始，默认首行是表头。页上限 1,024 行、256 列、一次消息 1 MiB。一次写入最多十万个单元格，字符串保留原文，数值写入数字。用空字符串清空内容。
 

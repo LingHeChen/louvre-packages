@@ -9,10 +9,10 @@ local f = forms.new({name="",confirm=""},{
     name=forms.required(), confirm=forms.matches("name")
 })
 return ui.Column{
-    ui.Input{model=f:field("name")},
-    ui.Input{model=f:field("confirm")},
-    ui.Text{text=ui.binding(function() return f:error("confirm") or "" end)},
-    ui.Button{text="保存",disabled=f.submitting,onClick=function()
+    ui.Input{id="name", label="名称", model=f:field("name")},
+    ui.Input{id="confirm", label="再次输入", model=f:field("confirm")},
+    ui.Text{id="error", text=ui.binding(function() return f:error("confirm") or "" end)},
+    ui.Button{id="save", text="保存",disabled=f.submitting,onClick=function()
         f:submit(function(values) assert(values.name==values.confirm) end)
     end},
 }

@@ -45,6 +45,7 @@ louvre build examples/orders
 
 ```sh
 python3 -m pip install -r scripts/requirements.txt
+python3 -B scripts/readmes.py
 REQUIRE_REPLAY=1 VERIFY_FILES=1 python3 -B scripts/verify.py
 python3 -B scripts/measure.py
 ```
@@ -53,13 +54,16 @@ Windows PowerShell 的等效命令为
 
 ```powershell
 python -m pip install -r scripts/requirements.txt
+python -B scripts/readmes.py
 $env:REQUIRE_REPLAY = "1"
 $env:VERIFY_FILES = "1"
 python -B scripts/verify.py
 python -B scripts/measure.py
 ```
 
-[verify.py](../scripts/verify.py) 复制 CLI 和注册表，隔离开发工具，逐个安装依赖，删除项目的 `.louvre` 后锁定重装。完成检查、回放、分析和打包后再移除临时开发目录，用全新的配置目录检查各平台成品和依赖许可。配置 `LUAU_ANALYZE` 绝对路径后，脚本也会逐个检查示例类型。
+[readmes.py](../scripts/readmes.py) 从每个包的 README 原样提取 Luau 示例，在独立的临时项目中安装对应的一个包。纯 Luau 示例直接作为入口，原生示例由测试程序传入临时文件路径并等待任务完成。所有示例都需要输出可直接解析的 JSON 帧。涉及写文件的用例会用独立的库重新读取副本。
+
+[verify.py](../scripts/verify.py) 复制 CLI 和注册表，隔离开发工具，逐个安装依赖，删除项目的 `.louvre` 后锁定重装。完成检查、回放、分析和打包后再移除临时开发目录，用全新的配置目录检查各平台成品和依赖许可。配置 `LUAU_ANALYZE` 绝对路径后，两个脚本也会逐个检查示例类型。
 
 - [orders.py](../scripts/orders.py) 生成有两张工作表的 Excel 文件，记录源文件哈希。42 步输入、点击及断言覆盖 50,000 行订单。最终以 openpyxl 核对表头及 12,250 条数据的每一列和排序，金额为 3,301,644,500 元。
 - [document_app.py](../scripts/document_app.py) 用 python-docx 和 python-pptx 生成并复读 Word、PowerPoint 文件。26 步操作验证跨格式片段替换、演讲者备注和副本。对比 ZIP 各成员解压后的字节，只有预期的正文 XML 会变更。

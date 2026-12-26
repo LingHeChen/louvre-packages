@@ -3,14 +3,21 @@
 按需加载的目录树。每个条目提供稳定的 key 和 label，可展开的条目设置 branch=true。
 
 ```luau
+local ui = require("ui")
 local treeview = require("treeview")
 local model = treeview.new({
-    roots={{key="root",label="项目",branch=true}},
-    load=function(entry)
-        return async(function() return {{key="file",label="文件"}} end)
+    roots={{key="root", label="项目", branch=true}},
+    load=function(_entry)
+        return async(function(): {treeview.Entry}
+            return {{key="file", label="文件"}}
+        end)
     end,
 })
-return treeview.View{id="project",model=model}
+return ui.component{
+    key="example",
+    onUnmount=function() model:dispose() end,
+    render=function() return treeview.View{id="project", model=model} end,
+}
 ```
 
 重复展开合并请求，收起时取消未完成加载，已读内容缓存到下次 reset。收起包含选中项的目录会先选中该目录，重新展开时恢复可见的原选中项。切换数据源时调用 reset，组件卸载时调用 dispose。

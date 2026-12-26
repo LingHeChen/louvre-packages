@@ -3,12 +3,23 @@
 给一个搜索框或详情面板创建一个查询实例。加载函数按键接收参数，返回 Louvre 任务。可以使用 HTTP、SQL 或异步文件读取。查询本身不申请网络或文件权限。
 
 ```luau
+local ui = require("ui")
 local query = require("query")
 local task = require("task")
-local q = query.new(function(key, attempt)
+local q = query.new(function(key, _attempt)
     return task.defer(function() return key:upper() end)
 end, {maxEntries=12, retries=1, retryDelayMs=100})
-q:fetch("louvre")
+return ui.component{
+    key="example",
+    onMount=function() q:fetch("louvre") end,
+    onUnmount=function() q:dispose() end,
+    render=function()
+        return ui.Text{id="result", text=ui.binding(function()
+            local result = q.result:get()
+            return result.data or result.error or result.status
+        end)}
+    end,
+}
 ```
 
 - 用 `q.result:get()` 读取快照。状态为 idle、loading、success、error 或 cancelled。成功读 `data`，失败读 `error`。可直接在事件里发起请求，也可在 async 中用 `await(q:fetch(key))` 等待快照。取消的任务遵循 SDK 的 await 错误语义。

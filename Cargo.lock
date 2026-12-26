@@ -338,8 +338,8 @@ dependencies = [
 
 [[package]]
 name = "louvre-native"
-version = "0.4.0"
-source = "git+https://github.com/LingHeChen/louvre-ui?rev=56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe#56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe"
+version = "0.5.0"
+source = "git+https://github.com/LingHeChen/louvre-ui?rev=48df55a9a1689454e07f453e4bfdc69448583f3c#48df55a9a1689454e07f453e4bfdc69448583f3c"
 dependencies = [
  "serde",
  "serde_json",
@@ -373,8 +373,8 @@ dependencies = [
 
 [[package]]
 name = "louvre-ui"
-version = "0.4.0"
-source = "git+https://github.com/LingHeChen/louvre-ui?rev=56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe#56bedab3c0dac6dc4b71ad85ad4ee8aadb2bc2fe"
+version = "0.5.0"
+source = "git+https://github.com/LingHeChen/louvre-ui?rev=48df55a9a1689454e07f453e4bfdc69448583f3c#48df55a9a1689454e07f453e4bfdc69448583f3c"
 dependencies = [
  "async-channel",
  "mlua",

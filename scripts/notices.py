@@ -57,6 +57,10 @@ def notices(name):
         if not refs:
             raise RuntimeError(f"Missing license text for {key}")
         url = item["repository"] or f"https://crates.io/crates/{key[0]}/{item['version']}"
+        if key[0] == "louvre-native":
+            # This SDK is a pinned Git dependency, not a crates.io release.
+            revision = item["source"].split("#", 1)[1]
+            url = f"https://github.com/LingHeChen/louvre-ui/tree/{revision}/crates/native-sdk"
         if key[0] == "qingban-sheet":
             url = "https://github.com/LingHeChen/qingban/tree/7d1843dab07bd9d4745a122fa0c11abae9789a09/engine"
         output.append(f"{' '.join(key)} | {item['license'] or 'see license file'} | {url} | {', '.join(refs)}")

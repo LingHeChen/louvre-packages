@@ -38,6 +38,7 @@ def main(platform):
     os.environ["LOUVRE"] = str(FRAMEWORK / "target/debug" / ("louvre" + suffix))
     run(sys.executable, "-B", "scripts/pack.py", "--workers", "target/release")
     run(sys.executable, "-B", "scripts/verify.py", "--headless")
+    run(sys.executable, "-B", "scripts/readmes.py")
     verified = ROOT / "target/verified-workers"
     verified.mkdir(exist_ok=True)
     for name in names:

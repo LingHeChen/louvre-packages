@@ -110,7 +110,7 @@ itoa v1.0.19 | MIT OR Apache-2.0 | https://github.com/dtolnay/itoa | 4, 3
 libc v0.2.192 | MIT OR Apache-2.0 | https://github.com/rust-lang/libc | 4, 23
 linux-raw-sys v0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/sunfishcode/linux-raw-sys | 24, 5, 25, 3
 log v0.4.35 | MIT OR Apache-2.0 | https://github.com/rust-lang/log | 5, 6
-louvre-native v0.4.0 | see license file | https://crates.io/crates/louvre-native/0.4.0 | 26
+louvre-native v0.5.0 | see license file | https://github.com/LingHeChen/louvre-ui/tree/48df55a9a1689454e07f453e4bfdc69448583f3c/crates/native-sdk | 26
 memchr v2.8.4 | Unlicense OR MIT | https://github.com/BurntSushi/memchr | 27, 28
 miniz_oxide v0.9.1 | MIT OR Zlib OR Apache-2.0 | https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide | 29, 30, 31, 32
 multiversion_no_op v1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/multiversion_no_op | 33, 13, 14

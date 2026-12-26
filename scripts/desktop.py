@@ -88,6 +88,7 @@ def main():
         env = dict(os.environ, LOUVRE=str(cli), REQUIRE_REPLAY="1", VERIFY_FILES="1")
         if env.get("LUAU_ANALYZE"):
             run("scripts/check_types.py", env=env)
+        run("scripts/readmes.py", env=env)
         run("scripts/verify.py", env=env)
         run("scripts/measure.py", "--out", "target/downloads/measure-" + args.platform + ".json", env=env)
         if args.gui:
