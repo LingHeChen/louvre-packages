@@ -1,0 +1,18 @@
+{
+  "platform": "linux-x64",
+  "packages": "4cc837a5257cad17c3cfd3c53895798401415b6a",
+  "cli_sha256": "3f34d81961619de79f3e39b7bbb70312314a849aaca12d1764f5969f40bd19a7",
+  "workers": [
+    "archive",
+    "docx",
+    "filekit",
+    "pptx",
+    "xlsx"
+  ],
+  "gui": true,
+  "bytes": {
+    "auto": 18343458,
+    "size": 15864706,
+    "linked": 14085315
+  }
+}

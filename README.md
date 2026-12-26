@@ -11,7 +11,7 @@
 
 ## 先跑一个应用
 
-从 [Desktop consumers](https://github.com/LingHeChen/louvre-packages/actions/workflows/desktop.yml) 成功运行的 Artifacts 中选 `louvre-packages-dev-平台`，解开里面的 `tar.gz` 或 `zip`。提供 macOS arm64、macOS x64、Windows x64 和 Linux x64。进入解压后的目录，在 Windows PowerShell 中将 `./louvre` 换成 `.\louvre.exe`。
+登录 GitHub，打开[四平台验证记录与下载入口](docs/VERIFY.md#本次验证记录)，或从[本次应用构建](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623)的 Artifacts 中选 `louvre-packages-dev-平台`，解开里面的 `tar.gz` 或 `zip`。提供 macOS arm64、macOS x64、Windows x64 和 Linux x64。进入解压后的目录，在 Windows PowerShell 中将 `./louvre` 换成 `.\louvre.exe`。
 
 ```sh
 ./louvre sync examples/studio --locked --offline

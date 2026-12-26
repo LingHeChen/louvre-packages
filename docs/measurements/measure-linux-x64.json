@@ -1,0 +1,484 @@
+{
+  "platform": "linux-x64",
+  "registry_sha256": "e28c605efe6237bd0727ff96052b3617edc6c187493da4644c2fca83133a7d43",
+  "cli_sha256": "3f34d81961619de79f3e39b7bbb70312314a849aaca12d1764f5969f40bd19a7",
+  "cases": [
+    {
+      "name": "baseline",
+      "archive_bytes": 0,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15834258,
+        "template": "base",
+        "bytecode": 0,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 12457266,
+        "template": "compact",
+        "bytecode": 0,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "charts",
+      "archive_bytes": 8996,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15839285,
+        "template": "base",
+        "bytecode": 3721,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 14646054,
+        "template": "core",
+        "bytecode": 3560,
+        "removed_functions": 2
+      }
+    },
+    {
+      "name": "datagrid",
+      "archive_bytes": 18670,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15845189,
+        "template": "base",
+        "bytecode": 13603,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 14648428,
+        "template": "core",
+        "bytecode": 7863,
+        "removed_functions": 3
+      }
+    },
+    {
+      "name": "forms",
+      "archive_bytes": 11179,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15840017,
+        "template": "base",
+        "bytecode": 5264,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 14646550,
+        "template": "core",
+        "bytecode": 4767,
+        "removed_functions": 2
+      }
+    },
+    {
+      "name": "history",
+      "archive_bytes": 9617,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15839179,
+        "template": "base",
+        "bytecode": 3951,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 12462187,
+        "template": "compact",
+        "bytecode": 3951,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "icons",
+      "archive_bytes": 12676,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15842121,
+        "template": "base",
+        "bytecode": 11667,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 14645103,
+        "template": "core",
+        "bytecode": 2185,
+        "removed_functions": 38
+      }
+    },
+    {
+      "name": "jobs",
+      "archive_bytes": 11253,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15840138,
+        "template": "base",
+        "bytecode": 5158,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 12463146,
+        "template": "compact",
+        "bytecode": 5158,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "kit",
+      "archive_bytes": 12737,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15840984,
+        "template": "base",
+        "bytecode": 6823,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 12460777,
+        "template": "compact",
+        "bytecode": 1495,
+        "removed_functions": 11
+      }
+    },
+    {
+      "name": "query",
+      "archive_bytes": 11015,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15839745,
+        "template": "base",
+        "bytecode": 4755,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 12462753,
+        "template": "compact",
+        "bytecode": 4755,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "statekit",
+      "archive_bytes": 21903,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15844481,
+        "template": "base",
+        "bytecode": 12611,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 14651329,
+        "template": "core",
+        "bytecode": 12611,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "testkit",
+      "archive_bytes": 8059,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15838386,
+        "template": "base",
+        "bytecode": 2390,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 12460173,
+        "template": "compact",
+        "bytecode": 569,
+        "removed_functions": 4
+      }
+    },
+    {
+      "name": "treeview",
+      "archive_bytes": 16355,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 15843369,
+        "template": "base",
+        "bytecode": 10133,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 14646844,
+        "template": "core",
+        "bytecode": 4999,
+        "removed_functions": 2
+      }
+    },
+    {
+      "name": "archive",
+      "archive_bytes": 5086351,
+      "worker_bytes": 931312,
+      "none": {
+        "bytes": 16400271,
+        "template": "base",
+        "bytecode": 1764,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 15207119,
+        "template": "core",
+        "bytecode": 1764,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "docx",
+      "archive_bytes": 5391069,
+      "worker_bytes": 989512,
+      "none": {
+        "bytes": 16439193,
+        "template": "base",
+        "bytecode": 1620,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 15246041,
+        "template": "core",
+        "bytecode": 1620,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "filekit",
+      "archive_bytes": 3342442,
+      "worker_bytes": 635712,
+      "none": {
+        "bytes": 16216610,
+        "template": "base",
+        "bytecode": 2494,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 15023458,
+        "template": "core",
+        "bytecode": 2494,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "pptx",
+      "archive_bytes": 5497240,
+      "worker_bytes": 1010296,
+      "none": {
+        "bytes": 16451875,
+        "template": "base",
+        "bytecode": 1620,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 15258723,
+        "template": "core",
+        "bytecode": 1620,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "xlsx",
+      "archive_bytes": 10791873,
+      "worker_bytes": 1954312,
+      "none": {
+        "bytes": 17031992,
+        "template": "base",
+        "bytecode": 3342,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 15838840,
+        "template": "core",
+        "bytecode": 3342,
+        "removed_functions": 0
+      }
+    }
+  ],
+  "applications": [
+    {
+      "name": "orders",
+      "none": {
+        "bytes": 19243479,
+        "packages": [
+          "archive",
+          "charts",
+          "datagrid",
+          "docx",
+          "filekit",
+          "forms",
+          "history",
+          "icons",
+          "jobs",
+          "kit",
+          "pptx",
+          "query",
+          "statekit",
+          "testkit",
+          "treeview",
+          "xlsx"
+        ],
+        "workers": [
+          "archive",
+          "docx",
+          "filekit",
+          "pptx",
+          "xlsx"
+        ],
+        "worker_bytes": 5521144
+      },
+      "auto": {
+        "bytes": 17055784,
+        "packages": [
+          "charts",
+          "datagrid",
+          "history",
+          "icons",
+          "kit",
+          "xlsx"
+        ],
+        "workers": [
+          "xlsx"
+        ],
+        "worker_bytes": 1954312
+      }
+    },
+    {
+      "name": "documents",
+      "none": {
+        "bytes": 19241262,
+        "packages": [
+          "archive",
+          "charts",
+          "datagrid",
+          "docx",
+          "filekit",
+          "forms",
+          "history",
+          "icons",
+          "jobs",
+          "kit",
+          "pptx",
+          "query",
+          "statekit",
+          "testkit",
+          "treeview",
+          "xlsx"
+        ],
+        "workers": [
+          "archive",
+          "docx",
+          "filekit",
+          "pptx",
+          "xlsx"
+        ],
+        "worker_bytes": 5521144
+      },
+      "auto": {
+        "bytes": 17066722,
+        "packages": [
+          "docx",
+          "forms",
+          "icons",
+          "kit",
+          "pptx"
+        ],
+        "workers": [
+          "docx",
+          "pptx"
+        ],
+        "worker_bytes": 1999808
+      }
+    },
+    {
+      "name": "files",
+      "none": {
+        "bytes": 19244358,
+        "packages": [
+          "archive",
+          "charts",
+          "datagrid",
+          "docx",
+          "filekit",
+          "forms",
+          "history",
+          "icons",
+          "jobs",
+          "kit",
+          "pptx",
+          "query",
+          "statekit",
+          "testkit",
+          "treeview",
+          "xlsx"
+        ],
+        "workers": [
+          "archive",
+          "docx",
+          "filekit",
+          "pptx",
+          "xlsx"
+        ],
+        "worker_bytes": 5521144
+      },
+      "auto": {
+        "bytes": 16809152,
+        "packages": [
+          "archive",
+          "charts",
+          "datagrid",
+          "filekit",
+          "icons",
+          "jobs",
+          "kit",
+          "treeview"
+        ],
+        "workers": [
+          "archive",
+          "filekit"
+        ],
+        "worker_bytes": 1567024
+      }
+    },
+    {
+      "name": "shared",
+      "none": {
+        "bytes": 19242961,
+        "packages": [
+          "archive",
+          "charts",
+          "datagrid",
+          "docx",
+          "filekit",
+          "forms",
+          "history",
+          "icons",
+          "jobs",
+          "kit",
+          "pptx",
+          "query",
+          "statekit",
+          "testkit",
+          "treeview",
+          "xlsx"
+        ],
+        "workers": [
+          "archive",
+          "docx",
+          "filekit",
+          "pptx",
+          "xlsx"
+        ],
+        "worker_bytes": 5521144
+      },
+      "auto": {
+        "bytes": 15015657,
+        "packages": [
+          "icons",
+          "kit",
+          "statekit"
+        ],
+        "workers": [],
+        "worker_bytes": 0
+      }
+    }
+  ]
+}

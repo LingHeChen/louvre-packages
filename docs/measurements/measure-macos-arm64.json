@@ -1,20 +1,20 @@
 {
   "platform": "macos-arm64",
-  "registry_sha256": "d16a57bd744c0dd60ba54fe9847836396d9c68d34aae4c8fba145768aef9c7f6",
-  "cli_sha256": "94f8d0151251b63b773bb149b917ca9e8a4060178d711d537058baf868b3a9ff",
+  "registry_sha256": "e28c605efe6237bd0727ff96052b3617edc6c187493da4644c2fca83133a7d43",
+  "cli_sha256": "205e14fd2021fb016237245375d84f7305e1dba7292854477b158db68dd2b274",
   "cases": [
     {
       "name": "baseline",
       "archive_bytes": 0,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7155324,
+        "bytes": 7230972,
         "template": "base",
         "bytecode": 0,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 4883916,
+        "bytes": 4962908,
         "template": "compact",
         "bytecode": 0,
         "removed_functions": 0
@@ -25,13 +25,13 @@
       "archive_bytes": 8996,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7160351,
+        "bytes": 7235999,
         "template": "base",
         "bytecode": 3721,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 6442128,
+        "bytes": 6513664,
         "template": "core",
         "bytecode": 3560,
         "removed_functions": 2
@@ -42,13 +42,13 @@
       "archive_bytes": 18670,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7166255,
+        "bytes": 7241903,
         "template": "base",
         "bytecode": 13603,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 6444502,
+        "bytes": 6516038,
         "template": "core",
         "bytecode": 7863,
         "removed_functions": 3
@@ -59,13 +59,13 @@
       "archive_bytes": 11179,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7161083,
+        "bytes": 7236731,
         "template": "base",
         "bytecode": 5264,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 6442624,
+        "bytes": 6514160,
         "template": "core",
         "bytecode": 4767,
         "removed_functions": 2
@@ -76,13 +76,13 @@
       "archive_bytes": 9617,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7160245,
+        "bytes": 7235893,
         "template": "base",
         "bytecode": 3951,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 4888837,
+        "bytes": 4967829,
         "template": "compact",
         "bytecode": 3951,
         "removed_functions": 0
@@ -93,13 +93,13 @@
       "archive_bytes": 12676,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7163187,
+        "bytes": 7238835,
         "template": "base",
         "bytecode": 11667,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 6441177,
+        "bytes": 6512713,
         "template": "core",
         "bytecode": 2185,
         "removed_functions": 38
@@ -110,13 +110,13 @@
       "archive_bytes": 11253,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7161204,
+        "bytes": 7236852,
         "template": "base",
         "bytecode": 5158,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 4889796,
+        "bytes": 4968788,
         "template": "compact",
         "bytecode": 5158,
         "removed_functions": 0
@@ -127,13 +127,13 @@
       "archive_bytes": 12737,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7162050,
+        "bytes": 7237698,
         "template": "base",
         "bytecode": 6823,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 4887427,
+        "bytes": 4966419,
         "template": "compact",
         "bytecode": 1495,
         "removed_functions": 11
@@ -144,15 +144,32 @@
       "archive_bytes": 11015,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7160811,
+        "bytes": 7236459,
         "template": "base",
         "bytecode": 4755,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 4889403,
+        "bytes": 4968395,
         "template": "compact",
         "bytecode": 4755,
+        "removed_functions": 0
+      }
+    },
+    {
+      "name": "statekit",
+      "archive_bytes": 21903,
+      "worker_bytes": 0,
+      "none": {
+        "bytes": 7241195,
+        "template": "base",
+        "bytecode": 12611,
+        "removed_functions": 0
+      },
+      "auto": {
+        "bytes": 6518939,
+        "template": "core",
+        "bytecode": 12611,
         "removed_functions": 0
       }
     },
@@ -161,13 +178,13 @@
       "archive_bytes": 8059,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7159452,
+        "bytes": 7235100,
         "template": "base",
         "bytecode": 2390,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 4886823,
+        "bytes": 4965815,
         "template": "compact",
         "bytecode": 569,
         "removed_functions": 4
@@ -178,13 +195,13 @@
       "archive_bytes": 16355,
       "worker_bytes": 0,
       "none": {
-        "bytes": 7164435,
+        "bytes": 7240083,
         "template": "base",
         "bytecode": 10133,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 6442918,
+        "bytes": 6514454,
         "template": "core",
         "bytecode": 4999,
         "removed_functions": 2
@@ -195,13 +212,13 @@
       "archive_bytes": 5086351,
       "worker_bytes": 995504,
       "none": {
-        "bytes": 7740011,
+        "bytes": 7815659,
         "template": "base",
         "bytecode": 1764,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 7021867,
+        "bytes": 7093403,
         "template": "core",
         "bytecode": 1764,
         "removed_functions": 0
@@ -212,13 +229,13 @@
       "archive_bytes": 5391069,
       "worker_bytes": 1049744,
       "none": {
-        "bytes": 7780648,
+        "bytes": 7856296,
         "template": "base",
         "bytecode": 1620,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 7062504,
+        "bytes": 7134040,
         "template": "core",
         "bytecode": 1620,
         "removed_functions": 0
@@ -229,13 +246,13 @@
       "archive_bytes": 3342442,
       "worker_bytes": 664432,
       "none": {
-        "bytes": 7536388,
+        "bytes": 7612036,
         "template": "base",
         "bytecode": 2494,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 6818244,
+        "bytes": 6889780,
         "template": "core",
         "bytecode": 2494,
         "removed_functions": 0
@@ -246,13 +263,13 @@
       "archive_bytes": 5497240,
       "worker_bytes": 1068720,
       "none": {
-        "bytes": 7794344,
+        "bytes": 7869992,
         "template": "base",
         "bytecode": 1620,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 7076200,
+        "bytes": 7147736,
         "template": "core",
         "bytecode": 1620,
         "removed_functions": 0
@@ -263,13 +280,13 @@
       "archive_bytes": 10791873,
       "worker_bytes": 2091184,
       "none": {
-        "bytes": 8391838,
+        "bytes": 8467486,
         "template": "base",
         "bytecode": 3342,
         "removed_functions": 0
       },
       "auto": {
-        "bytes": 7673694,
+        "bytes": 7745230,
         "template": "core",
         "bytecode": 3342,
         "removed_functions": 0
@@ -280,7 +297,7 @@
     {
       "name": "orders",
       "none": {
-        "bytes": 10654602,
+        "bytes": 10738151,
         "packages": [
           "archive",
           "charts",
@@ -294,6 +311,7 @@
           "kit",
           "pptx",
           "query",
+          "statekit",
           "testkit",
           "treeview",
           "xlsx"
@@ -308,7 +326,7 @@
         "worker_bytes": 5869584
       },
       "auto": {
-        "bytes": 8415630,
+        "bytes": 8491278,
         "packages": [
           "charts",
           "datagrid",
@@ -326,7 +344,7 @@
     {
       "name": "documents",
       "none": {
-        "bytes": 10652347,
+        "bytes": 10735934,
         "packages": [
           "archive",
           "charts",
@@ -340,6 +358,7 @@
           "kit",
           "pptx",
           "query",
+          "statekit",
           "testkit",
           "treeview",
           "xlsx"
@@ -354,7 +373,7 @@
         "worker_bytes": 5869584
       },
       "auto": {
-        "bytes": 8429580,
+        "bytes": 8505228,
         "packages": [
           "docx",
           "forms",
@@ -372,7 +391,7 @@
     {
       "name": "files",
       "none": {
-        "bytes": 10655528,
+        "bytes": 10739030,
         "packages": [
           "archive",
           "charts",
@@ -386,6 +405,7 @@
           "kit",
           "pptx",
           "query",
+          "statekit",
           "testkit",
           "treeview",
           "xlsx"
@@ -400,7 +420,7 @@
         "worker_bytes": 5869584
       },
       "auto": {
-        "bytes": 8147604,
+        "bytes": 8223252,
         "packages": [
           "archive",
           "charts",
@@ -416,6 +436,48 @@
           "filekit"
         ],
         "worker_bytes": 1659936
+      }
+    },
+    {
+      "name": "shared",
+      "none": {
+        "bytes": 10737633,
+        "packages": [
+          "archive",
+          "charts",
+          "datagrid",
+          "docx",
+          "filekit",
+          "forms",
+          "history",
+          "icons",
+          "jobs",
+          "kit",
+          "pptx",
+          "query",
+          "statekit",
+          "testkit",
+          "treeview",
+          "xlsx"
+        ],
+        "workers": [
+          "archive",
+          "docx",
+          "filekit",
+          "pptx",
+          "xlsx"
+        ],
+        "worker_bytes": 5869584
+      },
+      "auto": {
+        "bytes": 6945363,
+        "packages": [
+          "icons",
+          "kit",
+          "statekit"
+        ],
+        "workers": [],
+        "worker_bytes": 0
       }
     }
   ]

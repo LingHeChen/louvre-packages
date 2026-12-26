@@ -13,7 +13,7 @@
     "removed": 30,
     "bytecode": 1052,
     "module_full": 14306,
-    "total": 6437914,
+    "total": 6509450,
     "payload": 1200
   },
   {
@@ -30,7 +30,7 @@
     "removed": 0,
     "bytecode": 14306,
     "module_full": 14306,
-    "total": 6440010,
+    "total": 6511546,
     "payload": 3296
   },
   {
@@ -47,7 +47,7 @@
     "removed": 30,
     "bytecode": 1052,
     "module_full": 14306,
-    "total": 6437972,
+    "total": 6509508,
     "payload": 1258
   },
   {
@@ -58,7 +58,7 @@
     "removed": 0,
     "bytecode": 0,
     "module_full": 14306,
-    "total": 4884004,
+    "total": 4962996,
     "payload": 554
   },
   {
@@ -69,7 +69,7 @@
     "removed": 30,
     "bytecode": 322,
     "module_full": 3728,
-    "total": 4884238,
+    "total": 4963230,
     "payload": 788
   },
   {
@@ -80,7 +80,7 @@
     "removed": 30,
     "bytecode": 322,
     "module_full": 3728,
-    "total": 4884199,
+    "total": 4963191,
     "payload": 749
   },
   {
@@ -97,7 +97,7 @@
     "removed": 0,
     "bytecode": 0,
     "module_full": 14306,
-    "total": 6437329,
+    "total": 6508865,
     "payload": 615
   }
 ]

@@ -4,6 +4,35 @@
 
 已用 [v0.5.0 正式版](https://github.com/LingHeChen/louvre-ui/releases/tag/v0.5.0) 在 Apple Silicon Mac 上分别用 arm64 原生程序和 Rosetta 运行的 x64 程序验证过离线安装 16 个包、检查类型、构建 7 个示例并启动成品自检。两种架构都运行了 `statekit` 的窗口热更新测试和四次独立启动的持久化测试。正式版没有 `inspect --replay`。没有 `ui.rows` 时，数据表和树形视图会使用分页的滚动列表。要复现实测数据和事件回放，请使用开发包内的 CLI。
 
+## 本次验证记录
+
+在[原生包流水线](https://github.com/LingHeChen/louvre-packages/actions/runs/51992414535)中，每个平台通过 40 项测试，其中 7 项覆盖 `statekit`。5 个扩展各编译 4 份，合成一套通用索引。[应用流水线](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623)用它离线安装并执行了全部 16 个包的 README 示例，打包运行了 7 个项目。源码路径还重新编译了 5 个原生包，分别验证订单、文档、文件和跨页状态应用。
+
+表内时间是 50,000 行订单工作簿的 42 步事件回放用时，先测离线包，再测源码包。两条路径都检出 1,000 组重复项，导出 12,250 条记录，合计 3,301,644,500 元。各配置只测一次，耗时包含本机文件操作，仅供复验时参考。
+
+| 平台 | 原生包日志 | 应用日志 | 离线包回放 | 源码包回放 | 下载 |
+| --- | --- | --- | ---: | ---: | --- |
+| macOS arm64 | [40 项](https://github.com/LingHeChen/louvre-packages/actions/runs/51992414535/job/160753485617) | [7 个示例](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/job/160779124993) | 4.45 s | 3.31 s | [开发包](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/artifacts/17933330625) |
+| macOS x64 | [40 项](https://github.com/LingHeChen/louvre-packages/actions/runs/51992414535/job/160753485429) | [7 个示例](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/job/160779162197) | 10.04 s | 7.13 s | [开发包](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/artifacts/17931443551) |
+| Windows x64 | [40 项](https://github.com/LingHeChen/louvre-packages/actions/runs/51992414535/job/160753485456) | [7 个示例](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/job/160779127833) | 3.24 s | 3.28 s | [开发包](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/artifacts/17931732256) |
+| Linux x64 | [40 项](https://github.com/LingHeChen/louvre-packages/actions/runs/51992414535/job/160753485209) | [7 个示例](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/job/160779126674) | 2.94 s | 2.87 s | [开发包](https://github.com/LingHeChen/louvre-packages/actions/runs/51996895623/artifacts/17931870773) |
+
+Windows 和 Linux 任务另有真实窗口、热更新、本地 HTTP 和持久化测试。macOS 的托管任务在无窗口模式执行，自检并核对签名结构。另将两个 macOS 开发包下载至 Apple Silicon Mac，分别以原生模式和 Rosetta 运行，复验真实窗口、热更新、HTTP 与跨进程恢复。各平台的构建体积见[原始数据与对比](SIZES.md)。
+
+Actions 构件需登录 GitHub 下载。本批通用索引和开发包预计于 2027-01-09 到期，实际保留期以 GitHub 为准。开发包没有发行签名或 Apple 公证。下面以 Apple Silicon 为例，其他平台下载时把名称中的 `macos-arm64` 换成 `macos-x64`、`windows-x64` 或 `linux-x64`。
+
+```sh
+gh run download 51996895623 -R LingHeChen/louvre-packages -n louvre-packages-dev-macos-arm64 -D downloads
+cd downloads
+shasum -a 256 -c louvre-packages-dev-4cc837a-macos-arm64.tar.gz.sha256
+tar -xzf louvre-packages-dev-4cc837a-macos-arm64.tar.gz
+cd louvre-packages-dev-4cc837a-macos-arm64
+./louvre sync examples/shared --offline --locked
+./louvre run examples/shared
+```
+
+Windows 下载的是 ZIP，使用 `Get-FileHash -Algorithm SHA256` 对照旁边的 `.sha256` 文件。Linux 可用 `sha256sum -c`。解压后的开发包内含 CLI 与示例，详见[离线开发包使用说明](START.md)。
+
 ## 从 GitHub 获取包
 
 | 手边的内容 | 推荐做法 | 额外工具 |

@@ -1,0 +1,18 @@
+{
+  "platform": "macos-x64",
+  "packages": "4cc837a5257cad17c3cfd3c53895798401415b6a",
+  "cli_sha256": "e5873c23031d361b00e914866a6fcddfa4fa6861660602ed2a8cda6ff2b95698",
+  "workers": [
+    "archive",
+    "docx",
+    "filekit",
+    "pptx",
+    "xlsx"
+  ],
+  "gui": false,
+  "bytes": {
+    "auto": 11607353,
+    "size": 9207081,
+    "linked": 7367737
+  }
+}

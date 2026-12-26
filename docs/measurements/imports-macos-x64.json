@@ -1,0 +1,103 @@
+[
+  {
+    "test": "static",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 30,
+    "bytecode": 1052,
+    "module_full": 14306,
+    "total": 7711402,
+    "payload": 1200
+  },
+  {
+    "test": "dynamic",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 0,
+    "bytecode": 14306,
+    "module_full": 14306,
+    "total": 7713498,
+    "payload": 3296
+  },
+  {
+    "test": "lookup",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 30,
+    "bytecode": 1052,
+    "module_full": 14306,
+    "total": 7711460,
+    "payload": 1258
+  },
+  {
+    "test": "text",
+    "size_plan": [],
+    "renderers": [],
+    "template": "compact",
+    "removed": 0,
+    "bytecode": 0,
+    "module_full": 14306,
+    "total": 5737028,
+    "payload": 554
+  },
+  {
+    "test": "textpkg",
+    "size_plan": [],
+    "renderers": [],
+    "template": "compact",
+    "removed": 30,
+    "bytecode": 322,
+    "module_full": 3728,
+    "total": 5737262,
+    "payload": 788
+  },
+  {
+    "test": "localmod",
+    "size_plan": [],
+    "renderers": [],
+    "template": "compact",
+    "removed": 30,
+    "bytecode": 322,
+    "module_full": 3728,
+    "total": 5737223,
+    "payload": 749
+  },
+  {
+    "test": "canvas",
+    "size_plan": [
+      "canvas"
+    ],
+    "renderers": [
+      "canvas",
+      "grid",
+      "image"
+    ],
+    "template": "core",
+    "removed": 0,
+    "bytecode": 0,
+    "module_full": 14306,
+    "total": 7710817,
+    "payload": 615
+  }
+]
