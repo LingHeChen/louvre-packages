@@ -9,3 +9,5 @@ mod grid;
 mod support;
 #[cfg(test)]
 mod visuals;
+#[cfg(test)]
+mod work;

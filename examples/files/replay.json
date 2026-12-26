@@ -1,0 +1,7 @@
+[
+  {"op":"expect","id":"metrics","text":"尚未扫描"},
+  {"op":"expect","id":"create","disabled":true},
+  {"op":"expect","id":"extract","disabled":true},
+  {"op":"expect","id":"largest","disabled":true},
+  {"op":"expect","id":"cancel","disabled":true}
+]

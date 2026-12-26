@@ -9,3 +9,4 @@ __pycache__/
 /extensions/*/package/bin/
 /examples/orders/louvre.lock
 /examples/documents/louvre.lock
+/examples/files/louvre.lock
