@@ -11,5 +11,5 @@ export type Tree = {
 export type Options = {roots:{Entry}?,load:(Entry)->task.Task<{Entry}>,onSelect:((Entry)->())?}
 return (nil::any) :: {
     new:(Options)->Tree,
-    View:({id:string,model:Tree,height:number?,pageSize:number?,empty:string?})->ui.Node,
+    View:({id:string,model:Tree,height:number?,pageSize:number?,empty:string?,virtual:boolean?,label:string?,labelWidth:number?})->ui.Node,
 }

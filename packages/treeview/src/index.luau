@@ -83,7 +83,17 @@ local function new(options:any)
         assert(node.entry.branch,"not a branch")
         if node.pending then return node.pending.handle end
         node.open=true
-        if node.children then changed(); return async(function() return true end) end
+        if node.children then
+            local prior=node.restoreKey
+            node.restoreKey=nil
+            changed()
+            if prior and selected:get()==key then
+                local parent=nodes[prior].parent
+                while parent and parent.open do parent=parent.parent end
+                if not parent then self:select(prior) end
+            end
+            return async(function() return true end)
+        end
         local ticket:any={}
         node.pending=ticket
         node.problem=nil
@@ -121,7 +131,11 @@ local function new(options:any)
         local parent=if current then nodes[current] else nil
         while parent do
             parent=parent.parent
-            if parent==node then self:select(key); break end
+            if parent==node then
+                node.restoreKey=current
+                self:select(key)
+                break
+            end
         end
         changed()
     end
@@ -134,49 +148,84 @@ local function new(options:any)
     return table.freeze(tree)
 end
 
+local function caption(row:Row):string
+    local arrow=if row.loading then "…" elseif row.error then "!" elseif not row.entry.branch then "·" elseif row.open then "▾" else "▸"
+    return string.rep("  ",math.min(9,row.depth))..arrow.."  "..row.entry.label
+end
+
 local function View(o:any):ui.Node
     local m=o.model
-    local capacity=o.pageSize or 40
-    assert(capacity>=1 and capacity<=128 and capacity%1==0,"invalid tree page size")
+    local virtual=ui.rows~=nil and o.virtual~=false
+    local capacity=o.pageSize or (if virtual then 512 else 40)
+    assert(capacity>=1 and capacity<=(if virtual then 1024 else 128) and capacity%1==0,"invalid tree page size")
     local offset=ui.state(0)
     return ui.Column{gap=6,
         ui.binding(function()
             local rows:{Row}=m.rows:get()
             local start=math.min(offset:get(),math.floor(math.max(0,#rows-1)/capacity)*capacity)
+            local finish=math.min(#rows,start+capacity)
+            local function activate(row:Row)
+                if m.rows:get()~=rows then return end
+                local key=row.entry.key
+                if row.open then
+                    local old=m.selected:get()
+                    m:collapse(key)
+                    if m.selected:get()==old then m:select(key) end
+                else
+                    m:select(key)
+                    if row.entry.branch then m:expand(key) end
+                end
+            end
+            local function page(content:ui.Node)
+                if #rows<=capacity then return content end
+                return ui.Column{gap=4,content,
+                    ui.Row{gap=6,style={align_items="center"},
+                        ui.Button{id=o.id..".previous",text="上一页",disabled=start==0,
+                            onClick=function() offset:set(math.max(0,start-capacity)) end},
+                        ui.Text{text=string.format("%d / %d",1+start/capacity,math.ceil(#rows/capacity))},
+                        ui.Button{id=o.id..".next",text="下一页",disabled=start+capacity>=#rows,
+                            onClick=function() offset:set(start+capacity) end},
+                    }}
+            end
+            if virtual and (#rows>32 or o.virtual==true) then
+                local data:{ui.RowData}={}
+                for i=start+1,finish do
+                    local row=rows[i]
+                    table.insert(data,{key=row.entry.key,cells={caption(row),row.error or row.entry.detail or ""}})
+                end
+                return page(ui.VirtualList{id=o.id,source=ui.rows(data),rowHeight=34,
+                    style={height=o.height or 320,font_size=13},
+                    columns={{title="名称",width=o.labelWidth or 170},{title="详情",width=76}},
+                    empty=o.empty or "暂无目录",label=o.label or "目录树",
+                    selected=ui.binding(function():number
+                        local key=m.selected:get()
+                        for i=start+1,finish do if rows[i].entry.key==key then return i-start end end
+                        return 0
+                    end),
+                    onRowClick=function(event)
+                        local row=rows[event.index+start]
+                        if row and row.entry.key==event.key then activate(row) end
+                    end,
+                })
+            end
             local list:ui.Props={id=o.id,style={height=o.height or 320},gap=2}
             if #rows==0 then
                 table.insert(list,ui.Text{text=o.empty or "暂无目录",style={font_size=13,color="$muted"}})
             end
-            for i=start+1,math.min(#rows,start+capacity) do
+            for i=start+1,finish do
                 local row=rows[i]
                 local entry=row.entry
-                local arrow=if row.loading then "…" elseif row.error then "!" elseif not entry.branch then "·" elseif row.open then "▾" else "▸"
-                local label=string.rep("  ",math.min(9,row.depth))..arrow.."  "..entry.label
                 table.insert(list,ui.Button{id=o.id..".row."..i,label=entry.label,
                     style={justify_content="start",align_items="center",flex_direction="row",height=34,padding=6,
                         border_radius=6,gap=6,hover_background="$soft",background=ui.binding(function()
                             return if m.selected:get()==entry.key then "$soft" else "$surface" end)},
-                    onClick=function()
-                        if m.rows:get()~=rows then return end
-                        m:select(entry.key)
-                        if entry.branch then
-                            if row.open then m:collapse(entry.key) else m:expand(entry.key) end
-                        end
-                    end,
-                    ui.Text{text=label,style={font_size=13,color="$text",grow=true}},
+                    onClick=function() activate(row) end,
+                    ui.Text{text=caption(row),style={font_size=13,color="$text",grow=true}},
                     ui.Text{text=entry.detail or "",style={font_size=12,color="$muted"}},
                 })
                 if row.error then table.insert(list,ui.Text{text=row.error,style={color="$muted",wrap=true}}) end
             end
-            if #rows<=capacity then return ui.Scroll(list) end
-            return ui.Column{gap=4,ui.Scroll(list),
-                ui.Row{gap=6,style={align_items="center"},
-                    ui.Button{id=o.id..".previous",text="上一页",disabled=start==0,
-                        onClick=function() offset:set(math.max(0,start-capacity)) end},
-                    ui.Text{text=string.format("%d / %d",1+start/capacity,math.ceil(#rows/capacity))},
-                    ui.Button{id=o.id..".next",text="下一页",disabled=start+capacity>=#rows,
-                        onClick=function() offset:set(start+capacity) end},
-                }}
+            return page(ui.Scroll(list))
         end),
     }
 end

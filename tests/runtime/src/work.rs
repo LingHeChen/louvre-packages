@@ -89,6 +89,7 @@ fn tree_coalesces_loading_ignores_old_roots_and_keeps_keys() -> louvre_ui::Resul
             m:collapse("root")
             assert(m.selected:get()=="root")
             assert(await(m:expand("root")) and calls==4)
+            assert(m.selected:get()=="note")
             assert(not pcall(function() m:reset({roots[1],roots[1]}) end))
             assert(#m.rows:get()==3)
             result:set("ok")
@@ -104,5 +105,49 @@ fn tree_coalesces_loading_ignores_old_roots_and_keeps_keys() -> louvre_ui::Resul
     app.dispatch("tree.next", louvre_ui::Event::Press)?;
     app.dispatch("tree.row.3", louvre_ui::Event::Press)?;
     assert_eq!(app.frame().find("selected").unwrap().text, "note");
+    app.unmount()
+}
+
+#[test]
+fn large_tree_uses_native_rows_and_validates_keys_across_pages() -> louvre_ui::Result<()> {
+    use louvre_ui::{Event, headless::Headless};
+    let mut app = run(
+        r#"
+        local ui,tree=require("ui"),require("treeview")
+        local items={}
+        for i=1,2400 do table.insert(items,{key="row"..i,label="目录"..i}) end
+        local m=tree.new{roots=items,load=function() error("leaf") end}
+        return ui.Column{tree.View{id="files",model=m,height=136,pageSize=512},
+            ui.Text{id="selected",text=ui.binding(function() return m.selected:get() or "none" end)}}
+    "#,
+        &["treeview"],
+    )?;
+    let mut view = Headless::default();
+    app.render(&mut view);
+    let visible = view.rows_in_view("files")?;
+    assert_eq!(visible.len(), 4);
+    assert_eq!(visible[0].key, "row1");
+    app.dispatch("files.next", Event::Press)?;
+    app.render(&mut view);
+    assert_eq!(view.rows_in_view("files")?[0].key, "row513");
+    assert!(
+        app.dispatch(
+            "files",
+            Event::Row {
+                index: 0,
+                key: "row1".into()
+            }
+        )
+        .is_err()
+    );
+    assert_eq!(app.frame().find("selected").unwrap().text, "none");
+    app.dispatch(
+        "files",
+        Event::Row {
+            index: 0,
+            key: "row513".into(),
+        },
+    )?;
+    assert_eq!(app.frame().find("selected").unwrap().text, "row513");
     app.unmount()
 }

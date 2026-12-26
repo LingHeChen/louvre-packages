@@ -17,9 +17,18 @@ def check(project=ROOT / "examples/files", cli=os.environ.get("LOUVRE", "louvre"
         (source / "报告").mkdir(parents=True)
         text = source / "报告/华东.txt"
         text.write_bytes(b"1" * 4096)
+        pending = folder / "取消本次扫描"
+        pending.mkdir()
+        for index in range(2000):
+            (pending / str(index)).touch()
         archive = folder / "样本.zip"
         case = folder / "actions.json"
         steps = [
+            dict(op="input", id="path", text=str(pending)),
+            dict(op="press", id="scan"),
+            dict(op="press", id="cancel"),
+            dict(op="expect", id="status", text="操作已取消", timeout_ms=8000),
+            dict(op="expect", id="metrics", text="尚未扫描"),
             dict(op="input", id="path", text=str(source)),
             dict(op="press", id="scan"),
             dict(op="expect", id="status", text="扫描完成 · 跳过 0 项及 0 个链接", timeout_ms=8000),
@@ -43,6 +52,7 @@ def check(project=ROOT / "examples/files", cli=os.environ.get("LOUVRE", "louvre"
             dict(op="expect", id="status", text="共 1 项 · 4.0 KiB · 华东.txt", timeout_ms=8000),
             dict(op="press", id="extract"),
             dict(op="expect", id="status", text="已解压 1 个文件至同名新目录", timeout_ms=8000),
+            dict(op="expect", id="metrics", text="4.0 KiB    1 个文件    1 个目录"),
         ]
         case.write_text(json.dumps(steps, ensure_ascii=False), encoding="utf8")
         frame = json.loads(subprocess.check_output([cli, "inspect", "--json", "--replay", case],
@@ -51,7 +61,7 @@ def check(project=ROOT / "examples/files", cli=os.environ.get("LOUVRE", "louvre"
             assert z.namelist() == ["华东.txt"] and z.read("华东.txt") == b"1" * 4096
         assert (folder / "样本 - 已解压/华东.txt").read_bytes() == text.read_bytes()
         assert not frame["pending_tasks"]
-        print(f"File explorer · {len(steps)} actions · directory totals, tree, filtering, ZIP, extraction verified")
+        print(f"File explorer · {len(steps)} actions · cancellation, retry, totals, tree, filtering, ZIP, extraction verified")
 
 
 if __name__ == "__main__":
