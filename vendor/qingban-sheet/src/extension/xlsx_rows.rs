@@ -23,7 +23,7 @@ impl Sheet {
         if !self.is_formula(at) && self.literal_text(at) == value {
             return;
         }
-        let stored = if numeric(&value) || value.starts_with(['=', '\'']) {
+        let stored = if !self.is_csv() && (numeric(&value) || value.starts_with(['=', '\''])) {
             format!("'{value}")
         } else {
             value

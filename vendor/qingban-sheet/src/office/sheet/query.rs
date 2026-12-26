@@ -75,7 +75,7 @@ fn accumulate(sum: &mut f64, error: &mut f64, n: f64) -> Result<()> {
 }
 #[derive(Default)]
 pub struct Progress {
-    pub stop: AtomicBool,
+    pub stop: Arc<AtomicBool>,
     pub rows: AtomicUsize,
 }
 impl Progress {

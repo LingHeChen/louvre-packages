@@ -7,3 +7,4 @@ __pycache__/
 *.pyc
 *.lvpk
 /extensions/*/package/bin/
+/examples/orders/louvre.lock

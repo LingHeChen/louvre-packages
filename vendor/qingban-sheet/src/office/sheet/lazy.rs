@@ -9,9 +9,15 @@ use std::sync::{
 #[derive(Default)]
 pub struct LoadProgress {
     percent: AtomicUsize,
-    pub(super) stop: AtomicBool,
+    pub(super) stop: Arc<AtomicBool>,
 }
 impl LoadProgress {
+    pub fn with_cancel(stop: Arc<AtomicBool>) -> Self {
+        Self {
+            stop,
+            ..Self::default()
+        }
+    }
     pub fn cancel(&self) {
         self.stop.store(true, Relaxed)
     }

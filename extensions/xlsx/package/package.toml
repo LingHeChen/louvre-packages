@@ -1,0 +1,13 @@
+name = "xlsx"
+version = "0.1.0"
+entry = "src/index.luau"
+
+[native]
+protocol = 1
+methods = ["start", "poll", "cancel"]
+
+[native.binaries]
+macos-arm64 = "bin/macos-arm64/louvre-xlsx"
+macos-x64 = "bin/macos-x64/louvre-xlsx"
+windows-x64 = "bin/windows-x64/louvre-xlsx.exe"
+linux-x64 = "bin/linux-x64/louvre-xlsx"

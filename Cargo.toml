@@ -1,5 +1,5 @@
 [workspace]
-members = ["tests/runtime", "vendor/qingban-sheet"]
+members = ["crates/*", "extensions/*", "tests/runtime", "vendor/qingban-sheet"]
 resolver = "3"
 
 [workspace.package]

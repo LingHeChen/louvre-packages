@@ -267,6 +267,25 @@ impl Sheet {
         }
         true
     }
+    /// Store the supplied type even when an identical-looking cell of another
+    /// type already exists. Explicit text never becomes a formula or number.
+    pub fn write_value(&mut self, at: Coord, mut text: String, literal: bool) -> Result<()> {
+        ensure!(
+            at.0 < ROWS && at.1 < COLS && !self.readonly() && !self.locked(at),
+            "cell cannot be edited"
+        );
+        if self.is_csv() {
+            self.set(at, text);
+            return Ok(());
+        }
+        if !literal {
+            ensure!(numeric(&text), "invalid number");
+        } else if numeric(&text) || text.starts_with(['=', '\'']) {
+            text.insert(0, '\'');
+        }
+        self.edits.insert(at, text);
+        Ok(())
+    }
     fn style_id(&self, at: Coord) -> usize {
         self.base_cell(at, |c| c.style).unwrap_or_default()
     }
@@ -322,6 +341,12 @@ impl Sheet {
                 )
             }))
             .filter(|&at| !self.input(at).is_empty())
+    }
+    pub fn is_date(&self, at: Coord) -> bool {
+        matches!(
+            self.style(at).num,
+            NumberFormat::Date | NumberFormat::DateTime { .. }
+        )
     }
     pub fn format(&self, at: Coord, n: f64, fallback: &str) -> String {
         self.style(at)
