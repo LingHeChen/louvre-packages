@@ -1,5 +1,43 @@
-use super::support::{drain, run};
+use super::support::{bundle, drain, run};
 use louvre_ui::{Event, Result, headless::Headless};
+
+#[test]
+fn package_edits_keep_keyboard_actions_live_and_roll_back_bad_reloads() -> Result<()> {
+    let code = r#"
+        local ui,kit=require("ui"),require("kit")
+        local count=ui.state(0,"activations")
+        return kit.Button{id="save",autofocus=true,
+            text=ui.binding(function() return "保存 "..count:get() end),
+            onClick=function() count:set(count:get()+1) end}
+    "#;
+    let original = bundle(code, &["kit"])?;
+    let edit = |transform: fn(&str) -> String| {
+        let mut files = original.files().clone();
+        let src = files.get_mut("packages/kit/src/index.luau").unwrap();
+        *src = transform(src);
+        louvre_ui::Bundle::new(original.entry(), files)?.with_imports(original.imports().clone())
+    };
+    let mut app = louvre_ui::Host::new().load_bundle(original.clone())?;
+    let mut view = Headless::default();
+    app.render(&mut view);
+    assert_eq!(view.focused(), Some("save"));
+    assert!(view.key(&mut app, "enter")?);
+    assert!(
+        app.reload_bundle(edit(|_| "return { invalid = }".into())?)
+            .is_err()
+    );
+    assert!(view.key(&mut app, "enter")?);
+    assert_eq!(app.frame().find("save").unwrap().text, "保存 2");
+    let old = view.bounds("save").unwrap().height;
+    let next = edit(|src| src.replace("padding=9,", "padding=17,"))?;
+    app.reload_bundle(next)?;
+    app.render(&mut view);
+    assert!(view.bounds("save").unwrap().height > old);
+    assert_eq!(view.focused(), Some("save"));
+    assert!(view.key(&mut app, "enter")?);
+    assert_eq!(app.frame().find("save").unwrap().text, "保存 3");
+    app.unmount()
+}
 
 #[test]
 fn nav_focus_theme_and_nested_icon_render() -> Result<()> {

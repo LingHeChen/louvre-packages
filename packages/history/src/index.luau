@@ -1,5 +1,6 @@
 --!strict
-local ui,task = require("@sdk/ui"),require("@sdk/task")
+local state = require("@sdk/state")
+local task = require("@sdk/task")
 
 -- Values are immutable snapshots or native version handles. Undo and redo
 -- may await I/O. Publish the new cursor only after restoration succeeds.
@@ -12,8 +13,8 @@ local function new(first:any, options:any?)
     local frames:{any}={{value=first}}
     local at=1
     local saved=frames[1]
-    local busy=ui.state(false)
-    local tick=ui.state(0)
+    local busy=state.new(false)
+    local tick=state.new(0)
     local closed=false
     local function assertIdle()
         assert(not closed,"history is closed")
@@ -26,10 +27,10 @@ local function new(first:any, options:any?)
         if dispose then dispose(frame.value) end
     end
     local h={
-        current=ui.computed(function() tick:get(); return if closed then nil else frames[at].value end),
-        dirty=ui.computed(function() tick:get(); return not closed and frames[at]~=saved end),
-        canUndo=ui.computed(function() tick:get(); return not closed and not busy:get() and at>1 end),
-        canRedo=ui.computed(function() tick:get(); return not closed and not busy:get() and at<#frames end),
+        current=state.computed(function() tick:get(); return if closed then nil else frames[at].value end),
+        dirty=state.computed(function() tick:get(); return not closed and frames[at]~=saved end),
+        canUndo=state.computed(function() tick:get(); return not closed and not busy:get() and at>1 end),
+        canRedo=state.computed(function() tick:get(); return not closed and not busy:get() and at<#frames end),
         busy=busy,
     }
     function h:push(value:any, group:string?)
@@ -44,7 +45,7 @@ local function new(first:any, options:any?)
             table.insert(discarded,old)
         end
         at+=1
-        frames[at]={value=value,group=group}
+        table.insert(frames,{value=value,group=group})
         if at>capacity+1 then
             local old=table.remove(frames,1)
             if old==saved then saved=nil end
@@ -65,7 +66,7 @@ local function new(first:any, options:any?)
             local ok, problem=pcall(function()
                 if restore then restore(frames[index].value) end
             end)
-            ui.batch(function()
+            state.batch(function()
                 if ok then
                     at=index
                     frames[at].group=nil

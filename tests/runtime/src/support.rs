@@ -10,7 +10,7 @@ pub fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-pub fn run_with(host: Host, code: &str, names: &[&str]) -> Result<Runtime> {
+pub fn bundle(code: &str, names: &[&str]) -> Result<Bundle> {
     let mut files = BTreeMap::from([("src/main.luau".into(), code.to_owned())]);
     let mut imports = Imports::new();
     let mut direct = BTreeMap::new();
@@ -28,7 +28,11 @@ pub fn run_with(host: Host, code: &str, names: &[&str]) -> Result<Runtime> {
         imports.insert(name.into(), BTreeMap::new());
     }
     imports.insert("".into(), direct);
-    host.load_bundle(Bundle::new("src/main.luau", files)?.with_imports(imports)?)
+    Bundle::new("src/main.luau", files)?.with_imports(imports)
+}
+
+pub fn run_with(host: Host, code: &str, names: &[&str]) -> Result<Runtime> {
+    host.load_bundle(bundle(code, names)?)
 }
 
 pub fn run(code: &str, names: &[&str]) -> Result<Runtime> {

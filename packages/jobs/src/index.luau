@@ -1,5 +1,5 @@
 --!strict
-local ui=require("@sdk/ui")
+local state=require("@sdk/state")
 local task=require("@sdk/task")
 local function integer(n:number,min:number,max:number):number
     assert(n%1==0 and n>=min and n<=max,"invalid job limit")
@@ -11,9 +11,10 @@ local function new(options:any?)
     local limit=integer(config.concurrency or math.min(2,capacity),1,math.min(capacity,32))
     local closed=false
     local queue:{any}={}
-    local running:{[any]:boolean}={}
-    local active=ui.state(0)
-    local waiting=ui.state(0)
+    -- At most 32 running jobs, kept in start order for deterministic disposal.
+    local running:{any}={}
+    local active=state.new(0)
+    local waiting=state.new(0)
     local serial=0
     local pumping=false
     local q={active=active,waiting=waiting}
@@ -29,11 +30,12 @@ local function new(options:any?)
         job.done=true
         job.work=nil
         job.handle=nil
-        if running[job] then
-            running[job]=nil
-            active:set(active:get()-1)
+        local index=table.find(running,job)
+        if index then
+            table.remove(running,index)
+            active:set(#running)
         else
-            local index=table.find(queue,job)
+            index=table.find(queue,job)
             if index then table.remove(queue,index); waiting:set(#queue) end
         end
         if phase=="success" then job.percent=100 end
@@ -45,8 +47,8 @@ local function new(options:any?)
     end
 
     local function start(job:any)
-        active:set(active:get()+1)
-        running[job]=true
+        table.insert(running,job)
+        active:set(#running)
         local handle=async(function()
             task.onCancel(function() finish(job,"cancelled",nil,nil) end)
             for attempt=1,job.retries+1 do
@@ -102,7 +104,7 @@ local function new(options:any?)
         serial+=1
         local job:any={id=serial,label=label,work=work,attempt=0,percent=0,done=false,
             retries=integer(o.retries or 0,0,8),delay=integer(o.delayMs or 100,0,60000),
-            state=ui.state(nil::any),observers={}}
+            state=state.new(nil::any),observers={}}
         publish(job,"queued",nil,nil)
         local ref={state=job.state}
         function ref:cancel() return stop(job) end
@@ -121,7 +123,7 @@ local function new(options:any?)
         if closed then return end
         closed=true
         local all=table.clone(queue)
-        for job in pairs(running) do table.insert(all,job) end
+        for _,job in ipairs(running) do table.insert(all,job) end
         for _,job in ipairs(all) do stop(job) end
     end
     return table.freeze(q)
