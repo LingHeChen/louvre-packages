@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Assemble a local Louvre registry from source and explicitly selected workers."""
 import argparse
+import base64
+import json
+import struct
 import hashlib
 import os
 from pathlib import Path
@@ -23,6 +26,36 @@ def current_target():
     return f"{system}-{arch}"
 
 
+def architecture(target, path):
+    data = path.read_bytes()
+    ok = False
+    if target in {"macos-arm64", "macos-x64"}:
+        cpu = 0x100000c if target == "macos-arm64" else 0x1000007
+        ok = (data[:4] == b"\xcf\xfa\xed\xfe" and struct.unpack_from("<I", data, 4)[0] == cpu
+              and struct.unpack_from("<I", data, 12)[0] == 2)
+    elif target == "windows-x64" and data[:2] == b"MZ":
+        offset = struct.unpack_from("<I", data, 60)[0]
+        ok = data[offset:offset+6] == b"PE\0\0\x64\x86" and struct.unpack_from("<H", data, offset + 24)[0] == 0x20b
+    elif target == "linux-x64":
+        ok = (data[:6] == b"\x7fELF\x02\x01" and struct.unpack_from("<H", data, 18)[0] == 62
+              and struct.unpack_from("<H", data, 16)[0] in (2, 3))
+    if not ok:
+        raise RuntimeError(f"{path} is not an executable for {target}")
+
+
+def audit(archive, folder, workers):
+    content = json.loads(archive.read_bytes())
+    if content["types"] != (folder / "types.luau").read_text(encoding="utf-8"):
+        raise RuntimeError(f"inconsistent type definitions in {archive.name}")
+    if content["license"] != (folder / "LICENSE").read_text(encoding="utf-8"):
+        raise RuntimeError(f"inconsistent notices in {archive.name}")
+    if set(content["executables"]) != set(workers):
+        raise RuntimeError(f"missing or unexpected platforms in {archive.name}")
+    for target, binary in workers.items():
+        if base64.b64decode(content["executables"][target], validate=True) != binary.read_bytes():
+            raise RuntimeError(f"worker changed while packing {archive.name}")
+
+
 def package(args):
     cli = shutil.which(CLI)
     if not cli:
@@ -41,6 +74,7 @@ def package(args):
             data = tomllib.loads(manifest.read_text(encoding="utf-8"))
             name, version = data["name"], data["version"]
             folder = manifest.parent
+            workers = {}
             if "native" in data:
                 folder = stage / name
                 shutil.copytree(manifest.parent, folder, ignore=shutil.ignore_patterns("bin"))
@@ -55,9 +89,12 @@ def package(args):
                     exe.parent.mkdir(parents=True, exist_ok=True)
                     source = args.workers / ("worker-" + target) if args.universal else args.workers
                     shutil.copyfile(source / exe.name, exe)
+                    architecture(target, exe)
+                    workers[target] = exe
                 (folder / "package.toml").write_bytes(content.encode())
             archive = stage / f"{name}-{version}.lvpk"
             record = subprocess.check_output([cli, "pack", folder, "-o", archive], encoding="utf-8")
+            audit(archive, folder, workers)
             meta = tomllib.loads(record)["package"][0]
             if meta["file"] != archive.name or meta["sha256"] != digest(archive):
                 raise RuntimeError(f"unexpected archive metadata for {name}")

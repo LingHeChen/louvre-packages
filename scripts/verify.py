@@ -110,6 +110,16 @@ def verify():
             if replay and case.exists():
                 scene = json.loads(run(work, "inspect", "--json", "--replay", case))
                 check(scene["nodes"], f"empty scene for {name}")
+            if replay and os.getenv("VERIFY_FILES"):
+                if name == "orders":
+                    from orders import validate
+                    validate(work, cli, env)
+                elif name == "documents":
+                    from document_app import check as documents
+                    documents(work, cli, env)
+                elif name == "files":
+                    from file_app import check as files
+                    files(work, cli, env)
             report = json.loads(run(work, "analyze", "--json"))
             check(not report["fallbacks"], (name, report["fallbacks"]))
             app = dist / (name + SUFFIX)
@@ -129,6 +139,10 @@ def verify():
             check(json.loads(command([binary, "--louvre-inspect"], root, clean))["nodes"], name)
             licenses = command([binary, "--louvre-licenses"], root, clean)
             check("MITNC-1.0" in licenses, f"{name} licenses")
+            for item in items:
+                if item["native"]:
+                    notice = "Third-party notices for louvre-" + item["name"]
+                    check((notice in licenses) == (item["name"] in deps), (name, notice))
         print(f"{len(available)} archives · {len(apps)} standalone apps · replay {replay}")
 
 
