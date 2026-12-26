@@ -4,4 +4,6 @@
 #[cfg(test)]
 mod basics;
 #[cfg(test)]
+mod grid;
+#[cfg(test)]
 mod support;

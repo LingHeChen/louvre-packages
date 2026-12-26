@@ -1,0 +1,21 @@
+format = 2
+manifest_sha256 = "ccb82348b6037e2f106eea5ef3e58470317c3f88201dde2a4338e4fedbe07307"
+
+[[package]]
+name = "datagrid"
+version = "0.1.0"
+source = "path+../../packages/datagrid"
+sha256 = "46dc844b58d298a41d31ebcdd0726d1802256dc07e0e6d1981feed387477fa66"
+
+[[package]]
+name = "kit"
+version = "0.1.0"
+source = "path+../../packages/kit"
+sha256 = "100da413b14baa8feb99ac1b281d478a44af57a4f8aaa9afabf5f12fb38938c0"
+
+[[package]]
+name = "sqlite"
+version = "1.0.0"
+native = true
+source = "bundled"
+sha256 = "bb8d23a1ba3634de8e89286be74b4760ca8abb70b11809c8f18014e2f7fd7f81"

@@ -80,7 +80,8 @@ def verify():
             name = manifest.parent.name
             native = set(config.get("native-dependencies", {}))
             libraries = set(config["dependencies"])
-            deps = native | libraries
+            bundled = native & {"sqlite", "regex"}
+            deps = (native - bundled) | libraries
             if not deps <= available:
                 check(bool(native) and not any(item["native"] for item in items), f"missing {deps-available}")
                 continue
@@ -96,6 +97,8 @@ def verify():
                 if not skip:
                     lines.append(line)
             (work / "louvre.toml").write_text("\n".join(lines)+"\n", encoding="utf-8")
+            for key in sorted(bundled):
+                run(work, "add", key, "--native", "--offline")
             for key in sorted(deps):
                 flags = ["--native"] if key in native else []
                 run(work, "add", key, *flags, "--offline", "--registry", "../registry/registry.toml")

@@ -1,0 +1,19 @@
+entry = "src/main.luau"
+
+[package]
+name = "订单浏览器"
+version = "0.1.0"
+identifier = "org.louvre-ui.packages.grid"
+
+[dependencies]
+kit = { path = "../../packages/kit" }
+datagrid = { path = "../../packages/datagrid" }
+
+[native-dependencies]
+sqlite = "^1.0"
+
+[scripts]
+start = "louvre run ."
+dev = "louvre dev ."
+check = "louvre check ."
+build = "louvre build ."

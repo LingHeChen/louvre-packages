@@ -1,0 +1,20 @@
+[
+  {"op":"expect","id":"orders.page","text":"第 1 / 500 页  ·  50000 行","timeout_ms":8000},
+  {"op":"row","id":"orders","index":100,"key":"ORD-00100"},
+  {"op":"expect","id":"selected","text":"ORD-00100"},
+  {"op":"press","id":"orders.next"},
+  {"op":"expect","id":"orders.page","text":"第 2 / 500 页  ·  50000 行","timeout_ms":8000},
+  {"op":"expect","id":"selected","text":"未选择"},
+  {"op":"input","id":"filter","text":"华东"},
+  {"op":"submit","id":"filter"},
+  {"op":"expect","id":"orders.page","text":"第 1 / 125 页  ·  12500 行","timeout_ms":8000},
+  {"op":"press","id":"order"},
+  {"op":"expect","id":"orders","disabled":false,"timeout_ms":8000},
+  {"op":"row","id":"orders","index":1,"key":"ORD-50000"},
+  {"op":"expect","id":"selected","text":"ORD-50000"},
+  {"op":"input","id":"filter","text":"没有这个区域"},
+  {"op":"press","id":"search"},
+  {"op":"expect","id":"orders.page","text":"第 1 / 1 页  ·  0 行","timeout_ms":8000},
+  {"op":"expect","id":"selected","text":"未选择"},
+  {"op":"expect","id":"orders.next","disabled":true}
+]
