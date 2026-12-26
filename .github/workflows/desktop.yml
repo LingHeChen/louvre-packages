@@ -1,0 +1,149 @@
+name: Desktop consumers
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_run:
+        description: Successful Native packages run ID from main
+        type: string
+        required: true
+      cli_run:
+        description: Successful Native CLI run ID for the pinned Louvre UI commit
+        type: string
+        required: true
+      verify_sources:
+        description: Also compile all native packages from the reviewed public source commit
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  PYTHONUTF8: '1'
+  CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: '-C target-feature=+crt-static'
+  MACOSX_DEPLOYMENT_TARGET: '13.0'
+
+jobs:
+  provenance:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    outputs:
+      revision: ${{ steps.check.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check both workflow runs before executing artifacts
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RUN: ${{ inputs.package_run }}
+          CLI_RUN: ${{ inputs.cli_run }}
+        run: |
+          set -euo pipefail
+          [[ $CLI_RUN =~ ^[0-9]+$ && $PACKAGE_RUN =~ ^[0-9]+$ ]]
+          framework=$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["dependencies"]["louvre-ui"]["rev"])')
+          validate() {
+            gh api "repos/$1/actions/runs/$2" |
+              jq -er --arg repo "$1" --arg path ".github/workflows/$3.yml" '
+                select(.head_branch == "main" and .head_repository.full_name == $repo
+                  and .path == $path and (.event == "push" or .event == "workflow_dispatch")
+                  and .status == "completed" and .conclusion == "success") | .head_sha'
+          }
+          [[ $(validate LingHeChen/louvre-ui "$CLI_RUN" cli) == "$framework" ]]
+          revision=$(validate "$GITHUB_REPOSITORY" "$PACKAGE_RUN" packages)
+          git merge-base --is-ancestor "$revision" HEAD
+          git diff --exit-code "$revision" HEAD -- packages extensions crates vendor tests examples \
+            Cargo.toml Cargo.lock LICENSE scripts/pack.py scripts/native_ci.py .github/workflows/packages.yml
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "Testing framework $framework with registry $revision"
+
+  desktop:
+    name: Desktop / ${{ matrix.platform }}
+    needs: provenance
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 55
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, platform: macos-arm64, triple: aarch64-apple-darwin}
+          - {os: macos-15-intel, platform: macos-x64, triple: x86_64-apple-darwin}
+          - {os: windows-2025, platform: windows-x64, triple: x86_64-pc-windows-msvc}
+          - {os: ubuntu-24.04, platform: linux-x64, triple: x86_64-unknown-linux-gnu}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Get the native CLI for this runner
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cli-${{ matrix.triple }}
+          repository: LingHeChen/louvre-ui
+          run-id: ${{ inputs.cli_run }}
+          github-token: ${{ github.token }}
+          path: target/artifact
+      - name: Use the same portable packages on all four hosts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: louvre-packages-universal
+          run-id: ${{ inputs.package_run }}
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Set up native Linux display tests
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxkbcommon-x11-0 libx11-xcb1 \
+            libwayland-client0 libfontconfig1 libvulkan1 mesa-vulkan-drivers \
+            xvfb xauth xdotool dbus-x11 fonts-dejavu-core fonts-noto-cjk
+      - name: Check types with the Luau version embedded by the framework
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL --retry 3 https://github.com/luau-lang/luau/releases/download/0.748/luau-ubuntu.zip -o target/luau.zip
+          echo "e6905c04dbccaeff54ca4986b0017f125db5aa301bcb34d0446355cbfee5bc83  target/luau.zip" | sha256sum --check -
+          unzip -j target/luau.zip luau-analyze -d target
+          chmod +x target/luau-analyze
+          echo "LUAU_ANALYZE=$PWD/target/luau-analyze" >> "$GITHUB_ENV"
+      - name: Install Cargo only for the optional source test
+        if: inputs.verify_sources
+        run: |
+          rustup toolchain install 1.97.0 --profile minimal
+          echo RUSTUP_TOOLCHAIN=1.97.0 >> "$GITHUB_ENV"
+      - name: Validate offline installs, pruning and native desktop packages
+        env:
+          REVISION: ${{ needs.provenance.outputs.revision }}
+          VERIFY_SOURCE: ${{ inputs.verify_sources }}
+        run: |
+          python -m pip install -r scripts/requirements.txt
+          args=( -B -u scripts/desktop.py "${{ matrix.platform }}" "$REVISION" --archive target/artifact )
+          if [[ $VERIFY_SOURCE == true ]]; then args+=( --github ); fi
+          case "$RUNNER_OS" in
+            Windows) python "${args[@]}" --gui ;;
+            Linux)
+              unset WAYLAND_DISPLAY
+              export XDG_RUNTIME_DIR="$RUNNER_TEMP/louvre-runtime" LIBGL_ALWAYS_SOFTWARE=1
+              mkdir -m 700 -p "$XDG_RUNTIME_DIR"
+              dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" python "${args[@]}" --gui
+              ;;
+            # Hosted macOS runners cannot guarantee an active Metal display.
+            macOS) python "${args[@]}" ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: louvre-packages-dev-${{ matrix.platform }}
+          path: target/downloads/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
